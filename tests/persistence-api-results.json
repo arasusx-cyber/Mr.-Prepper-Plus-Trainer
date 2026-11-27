@@ -1,0 +1,13 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "SaveingManager",
+      "member": "get_WasLoaded",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    }
+  ]
+}

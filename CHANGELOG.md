@@ -1,0 +1,44 @@
+# Changelog
+
+## 0.6.2
+
+- Added default-on persistence for selected continuous options, turbo and status protection. Restore only after native late load and player/status/clock readiness.
+- Persist selection before shutdown cleanup; F12 clears both active and pending state. Profiles replace the saved selection.
+- Exclude one-shot inventory operations and temporary pause from restoration. Respect availability and the enlarged-stack opt-in.
+- Added 11 restart/state regression scenarios: 87/87 behavioral tests passed. Confirmed native SaveingManager.WasLoaded getter.
+
+## 0.6.1
+
+- Added a default-on click-through guard for the IMGUI trainer, native game input calls and uGUI buttons. Captured gestures include their release after dragging out or closing the menu.
+- Added selected-stack backpack removal through the native InterfaceItem overload, with custom quantity and whole-stack buttons.
+- Extended optional inventory backups to deletion; reject stale scene/stack operations after asynchronous backups.
+- Added mouse-guard status to diagnostics.
+- Retained the nonempty-path PowerShell File.Replace fix.
+- 76 behavior tests, 23 new native API contracts and native-reference compilation passed; live Windows game testing remains to be done.
+
+## 0.6.0 installer revision 2
+
+- Fixed Windows PowerShell argument conversion in File.Replace by passing an explicit, nonempty backup path.
+- Preserved atomic replacement and the prior-plugin backup outside plugins.
+- Added four .NET filesystem regression checks (not Windows PowerShell execution).
+- The 0.6.0 plugin DLL and seven source files are unchanged.
+
+## 0.6.0
+
+- Analyzed the actual supplied game DLL (SHA-256 `6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15`).
+- Added four controls: no fainting, no forced night sleep, instant active construction/repairs and instant workbench orders.
+- Preserved explicit ForceDie/arrest, manual bed sleep, native per-item callbacks/costs, construction finalization and native timer onDone/UI cleanup.
+- Added timer-generation ownership checks and bounded crafting bursts; turning instant off rearms the remaining native countdown.
+- Fixed fast crafting's native minimum of five minutes; fast mode now uses one minute per item.
+- Kept persistent BuilderCommand.timeNeeded unchanged; shortened runtime builder countdowns instead.
+- Fixed inventory identification for copied ItemInfo structures via confirmed Name, refreshed inventory/UI, supported maxStack=0 and paused item submissions.
+- Routed the workbench-box ingredient fallback through scoped free crafting without changing unrelated item queries/removal.
+- Added real save-folder discovery and revision gating for game-dependent hooks.
+- Included a prebuilt Mono-compatible DLL and an installer using it by default, with source compilation retained.
+- 62 behavior tests, 135 native metadata contracts and native-reference compilation passed. In-game Windows verification remains outstanding.
+
+## 0.5.0 retained
+
+Numeric restoration, hotkey capture updates, protection rebinding/retry, time restoration, normal stack limits, native item batching, exception cleanup, NaN validation, PL/EN UI, window controls, favorites/categories, profiles, F12, disk backups and diagnostics.
+
+The original 0.4.2 and previously delivered 0.5.0 packages were not modified.

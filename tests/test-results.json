@@ -1,0 +1,356 @@
+{
+  "gameDllAvailable": true,
+  "gameApiCheckedSeparately": true,
+  "realUnity": false,
+  "realHarmony": false,
+  "results": [
+    {
+      "name": "all_cheats_default_off_and_shortcuts_preserved",
+      "passed": true
+    },
+    {
+      "name": "float_capacity_restores_after_integer_setting",
+      "passed": true
+    },
+    {
+      "name": "external_changes_are_not_overwritten_on_disable",
+      "passed": true
+    },
+    {
+      "name": "repeated_changes_preserve_original_value",
+      "passed": true
+    },
+    {
+      "name": "status_updates_continue_during_hotkey_capture",
+      "passed": true
+    },
+    {
+      "name": "protection_rebinds_after_player_replacement",
+      "passed": true
+    },
+    {
+      "name": "failed_protection_restore_is_reported_and_retried",
+      "passed": true
+    },
+    {
+      "name": "nan_movement_never_reaches_player",
+      "passed": true
+    },
+    {
+      "name": "turbo_restores_previous_time_scale",
+      "passed": true
+    },
+    {
+      "name": "pause_after_turbo_restores_original_speed",
+      "passed": true
+    },
+    {
+      "name": "preexisting_pause_is_preserved_and_normal_button_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "panic_works_while_typing_and_capturing",
+      "passed": true
+    },
+    {
+      "name": "fill_respects_normal_limit_even_with_stack_cheat",
+      "passed": true
+    },
+    {
+      "name": "fill_skips_bad_metadata_and_refreshes_valid_changes",
+      "passed": true
+    },
+    {
+      "name": "fill_keeps_existing_oversized_stacks_and_reports_them",
+      "passed": true
+    },
+    {
+      "name": "cash_refresh_still_runs_if_inventory_refresh_throws",
+      "passed": true
+    },
+    {
+      "name": "giver_splits_fifty_into_twenty_twenty_ten",
+      "passed": true
+    },
+    {
+      "name": "giver_waits_for_delivery_and_stops_after_timeout",
+      "passed": true
+    },
+    {
+      "name": "giver_stops_if_inventory_is_full",
+      "passed": true
+    },
+    {
+      "name": "giver_checks_nonstackable_items_in_single_units",
+      "passed": true
+    },
+    {
+      "name": "giver_stops_after_inventory_instance_changes",
+      "passed": true
+    },
+    {
+      "name": "experimental_stack_hook_is_suppressed_during_give",
+      "passed": true
+    },
+    {
+      "name": "stack_finalizer_restores_after_exception",
+      "passed": true
+    },
+    {
+      "name": "build_finalizer_restores_and_keeps_original_exception",
+      "passed": true
+    },
+    {
+      "name": "stack_finalizer_preserves_replaced_item_metadata",
+      "passed": true
+    },
+    {
+      "name": "free_craft_scope_cleans_on_exception_and_leaves_other_removals",
+      "passed": true
+    },
+    {
+      "name": "partial_build_support_is_reported_and_finalizer_registered",
+      "passed": true
+    },
+    {
+      "name": "missing_game_assembly_does_not_crash_installation",
+      "passed": true
+    },
+    {
+      "name": "profiles_disable_experiments_and_restore_old_overrides",
+      "passed": true
+    },
+    {
+      "name": "window_is_clamped_to_small_screen",
+      "passed": true
+    },
+    {
+      "name": "window_sanitizes_nonfinite_configuration",
+      "passed": true
+    },
+    {
+      "name": "language_changes_feature_names",
+      "passed": true
+    },
+    {
+      "name": "favorites_and_custom_categories_round_trip_special_ids",
+      "passed": true
+    },
+    {
+      "name": "all_menu_tabs_run_with_balanced_layout_scopes_in_fixture",
+      "passed": true
+    },
+    {
+      "name": "backup_copies_nested_files_and_writes_hash_manifest",
+      "passed": true
+    },
+    {
+      "name": "backup_rejects_destination_inside_source",
+      "passed": true
+    },
+    {
+      "name": "backup_rejects_symbolic_links",
+      "passed": true
+    },
+    {
+      "name": "failed_auto_backup_prevents_inventory_mutation",
+      "passed": true
+    },
+    {
+      "name": "successful_auto_backup_precedes_inventory_operation",
+      "passed": true
+    },
+    {
+      "name": "panic_cancels_action_waiting_for_backup",
+      "passed": true
+    },
+    {
+      "name": "panic_key_preempts_an_already_completed_backup_callback",
+      "passed": true
+    },
+    {
+      "name": "diagnostic_report_describes_partial_support_and_pending_features",
+      "passed": true
+    },
+    {
+      "name": "advanced_hooks_are_rejected_for_an_unknown_binary",
+      "passed": true
+    },
+    {
+      "name": "advanced_hook_contracts_accept_the_native_shaped_fixture",
+      "passed": true
+    },
+    {
+      "name": "no_faint_blocks_normal_collapse_but_preserves_force_die_and_arrest",
+      "passed": true
+    },
+    {
+      "name": "no_faint_blocks_night_collapse_and_cleans_night_effects",
+      "passed": true
+    },
+    {
+      "name": "night_bypass_keeps_manual_sleep_and_restarts_native_night_on_disable",
+      "passed": true
+    },
+    {
+      "name": "instant_room_finishes_only_the_room_the_player_is_building",
+      "passed": true
+    },
+    {
+      "name": "instant_builder_uses_native_completion_once",
+      "passed": true
+    },
+    {
+      "name": "instant_builder_does_not_stop_a_newer_unrelated_countdown",
+      "passed": true
+    },
+    {
+      "name": "builder_completion_does_not_reenter_a_new_job_started_by_its_callback",
+      "passed": true
+    },
+    {
+      "name": "instant_craft_completes_the_whole_order_and_keeps_native_cost_callbacks",
+      "passed": true
+    },
+    {
+      "name": "instant_craft_limits_work_per_frame_and_respects_pause",
+      "passed": true
+    },
+    {
+      "name": "disabling_instant_restores_the_remaining_native_countdown",
+      "passed": true
+    },
+    {
+      "name": "fast_craft_overrides_native_five_minute_minimum_per_item",
+      "passed": true
+    },
+    {
+      "name": "native_zero_stack_limit_means_nine_hundred_ninety_nine",
+      "passed": true
+    },
+    {
+      "name": "giver_identifies_copied_metadata_by_confirmed_item_name",
+      "passed": true
+    },
+    {
+      "name": "giver_does_not_submit_or_timeout_while_paused",
+      "passed": true
+    },
+    {
+      "name": "save_folder_comes_from_the_game_method",
+      "passed": true
+    },
+    {
+      "name": "free_craft_avoids_the_workbench_box_fallback_only_inside_craft",
+      "passed": true
+    },
+    {
+      "name": "native_fill_refreshes_the_changed_item_ui",
+      "passed": true
+    },
+    {
+      "name": "fast_build_keeps_persistent_command_duration_unchanged",
+      "passed": true
+    },
+    {
+      "name": "trainer_mouse_blocks_down_held_up_inside_window",
+      "passed": true
+    },
+    {
+      "name": "trainer_mouse_preserves_clicks_outside_or_when_disabled",
+      "passed": true
+    },
+    {
+      "name": "trainer_drag_release_stays_blocked_after_window_closes",
+      "passed": true
+    },
+    {
+      "name": "trainer_mouse_scroll_block_does_not_block_keyboard_axes",
+      "passed": true
+    },
+    {
+      "name": "trainer_native_ui_blocks_game_button_but_marks_pointer_over_ui",
+      "passed": true
+    },
+    {
+      "name": "trainer_minimized_window_does_not_block_the_old_full_rectangle",
+      "passed": true
+    },
+    {
+      "name": "input_transpiler_changes_mouse_calls_and_preserves_instruction_identity",
+      "passed": true
+    },
+    {
+      "name": "native_ui_release_for_drag_started_outside_trainer_is_preserved",
+      "passed": true
+    },
+    {
+      "name": "backpack_removes_only_selected_stack_with_native_partial_removal",
+      "passed": true
+    },
+    {
+      "name": "backpack_full_stack_accepts_native_false_result_and_clears_selection",
+      "passed": true
+    },
+    {
+      "name": "backpack_rejects_invalid_counts_and_items_outside_backpack",
+      "passed": true
+    },
+    {
+      "name": "backpack_pending_backup_rejects_replaced_manager_and_changed_whole_stack",
+      "passed": true
+    },
+    {
+      "name": "backpack_failed_backup_prevents_removal",
+      "passed": true
+    },
+    {
+      "name": "backpack_view_balances_layout_and_lists_live_player_stacks",
+      "passed": true
+    },
+    {
+      "name": "enabled_options_restore_after_native_late_load_and_keep_numeric_values",
+      "passed": true
+    },
+    {
+      "name": "shutdown_cleanup_does_not_erase_enabled_selection",
+      "passed": true
+    },
+    {
+      "name": "panic_cancels_pending_restore_and_persists_all_off",
+      "passed": true
+    },
+    {
+      "name": "remember_can_be_disabled_without_turning_off_live_cheats",
+      "passed": true
+    },
+    {
+      "name": "re_enabling_remember_saves_current_selection",
+      "passed": true
+    },
+    {
+      "name": "one_shot_actions_and_temporary_pause_are_never_replayed",
+      "passed": true
+    },
+    {
+      "name": "restore_waits_for_native_objects_and_unpaused_clock",
+      "passed": true
+    },
+    {
+      "name": "manual_toggle_cancels_that_pending_startup_option",
+      "passed": true
+    },
+    {
+      "name": "unavailable_and_unapproved_experimental_modes_are_skipped",
+      "passed": true
+    },
+    {
+      "name": "profile_replaces_remembered_selection",
+      "passed": true
+    },
+    {
+      "name": "restoring_is_one_time_and_later_off_stays_off",
+      "passed": true
+    }
+  ]
+}

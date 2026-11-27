@@ -1,0 +1,1066 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "mvid": "34fcce15-e589-49bb-abf6-2094ff81c72b",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "PrepperStatus",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "statusesDictionary",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "blockPointsLoss",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus+Status",
+      "member": "info",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus+Status",
+      "member": "maxPoints",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "ForceDie",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "fWalkingSpeed",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "fRunningSpeed",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "hBuildingRoom",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "V1PlayerHealth",
+      "member": "agentTriggeredDeath",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "V1PlayerHealth",
+      "member": "dead",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "state",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "sleepTime",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "timeLoseSightValue",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "clock",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "currentCountdownMinutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "inProgress",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "realTime",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "minuteTime",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "factor",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler+DayTime",
+      "member": "hours",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler+DayTime",
+      "member": "days",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "TimeControler+DayTime",
+      "member": "minutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "finishTime",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "_remainingMinutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "building",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "BuilderCommand",
+      "member": "timeNeeded",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "RocketBuilderGrid",
+      "member": "timeNeeded",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "fConstructionProgress",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "bConstructed",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "currentOrder",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "craftingInProgress",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "allMinutesForCraftAnim",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "singleTiemMinutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager+Order",
+      "member": "item",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager+Order",
+      "member": "quantity",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager+Order",
+      "member": "minutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "CraftingManager+Order",
+      "member": "action",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "quantity",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "minutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "startMinutes",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "nextMinutesDone",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "info",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "onDone",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "Name",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "DisplayName",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "stackable",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "maxStack",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemsInfo",
+      "member": "main",
+      "kind": "singleton_property_getter",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemsInfo",
+      "member": "itemsDictionary",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Info",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Quantity",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "playerItem",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "main",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "inventoryItems",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "powerSources",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "needsFuel",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "fuelUsePerDay",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "fuelUsePerSec",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "Cars.AutonomusCarController",
+      "member": "goodMode",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "Cars.AutonomusCarController",
+      "member": "boostUsage",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "defaultValue",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "importantItemsValue",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "prohibitedItemsValue",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "clampedValue",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "value",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "suspiciousness",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "missingItemsList",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "redundantItemsList",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "missingItems",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "redundantItems",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "grade",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "notOpen",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "settings",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "electricityConsumption",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "waterConsumptionAvg",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+ReportSettings",
+      "member": "maxElectricityConsumption",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+ReportSettings",
+      "member": "maxWaterConsumption",
+      "kind": "field",
+      "expected": null,
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "SetBlockPointsLoss",
+      "kind": "method",
+      "args": [
+        "System.Boolean"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus+Status",
+      "member": "SetPoints",
+      "kind": "method",
+      "args": [
+        "System.Single"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "SetTimeScale",
+      "kind": "method",
+      "args": [
+        "System.Single"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "StartCountdown",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "Stop",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "SetMaxMinutes",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "SetSlider",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "CancelInvoke",
+      "kind": "method",
+      "args": [
+        "System.String"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "Invoke",
+      "kind": "method",
+      "args": [
+        "System.String",
+        "System.Single"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "TimeControler+DayTime",
+      "member": "ToMinutes",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Int32",
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "BuildNextPhase",
+      "kind": "method",
+      "args": [
+        "RocketBuilderGrid"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "FastForwardTime",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "StopBuilding",
+      "kind": "method",
+      "args": [
+        "System.Boolean"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "IsWorkDone",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Boolean",
+      "passed": true
+    },
+    {
+      "type": "BuilderManager",
+      "member": "OnFinishBuilding",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "GeneralizedBuilderManager",
+      "member": "Open",
+      "kind": "method",
+      "args": [
+        "BuilderCommand"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "GetBuildingTime",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Int32",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "AddProgress",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Single",
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "Continue",
+      "kind": "method",
+      "args": [
+        "CraftingManager+Order"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "UpdateProgress",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Collections.IEnumerator",
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "Hold",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "GetCraftMinutes",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Int32",
+      "passed": true
+    },
+    {
+      "type": "ItemControl",
+      "member": "Craft",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "ItemsInfo",
+      "member": "GetItemInfo",
+      "kind": "method",
+      "args": [
+        "System.String"
+      ],
+      "expected_result": "ItemInfo",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "AddItemWithDelay",
+      "kind": "method",
+      "args": [
+        "System.String",
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "GetItemsFromEquipment",
+      "kind": "method",
+      "args": [],
+      "expected_result": "InterfaceItem[]",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "GetItemCount",
+      "kind": "method",
+      "args": [
+        "System.String",
+        "System.Boolean"
+      ],
+      "expected_result": "System.Int32",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "RemoveItem",
+      "kind": "method",
+      "args": [
+        "System.String",
+        "System.Int32",
+        "System.Int32&"
+      ],
+      "expected_result": "System.Boolean",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "SetInventoryDirty",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "UpdateMyCash",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "StackItems",
+      "kind": "method",
+      "args": [
+        "InterfaceItem&",
+        "InterfaceItem&",
+        "System.Int32"
+      ],
+      "expected_result": "InterfaceItem",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "UpdateExpire",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "GetComponent",
+      "kind": "method",
+      "args": [
+        "System.Type"
+      ],
+      "expected_result": "UnityEngine.Component",
+      "passed": true
+    },
+    {
+      "type": "DraggableItem",
+      "member": "RefreshItem",
+      "kind": "method",
+      "args": [
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "V1PlayerHealth",
+      "member": "Dead",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "V1PlayerHealth",
+      "member": "SoftDead",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "SleepTime",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "SleepTimeControler",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Collections.IEnumerator",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "IsSleeping",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Boolean",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "TiredBlure",
+      "kind": "method",
+      "args": [
+        "System.Boolean"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "ChangeState",
+      "kind": "method",
+      "args": [
+        "SleepManager+State"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "BuffsManager",
+      "member": "DeactivateBuff",
+      "kind": "method",
+      "args": [
+        "BuffType"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "GetSavePath",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.String",
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating+Report",
+      "member": "Calculate",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Int32",
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating",
+      "member": "set_Suspiciousness",
+      "kind": "method",
+      "args": [
+        "System.Int32"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "Cars.FuelSystem",
+      "member": "BurnTraveledFuel",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "Cars.FuelSystem",
+      "member": "BurnFuelOnlyData",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "Cars.CarShatterablePart",
+      "member": "Shatter",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "Cars.CarDetachablePart",
+      "member": "Detach",
+      "kind": "method",
+      "args": [
+        "System.Int32",
+        "System.Boolean"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "Cars.CarDetachablePart",
+      "member": "Detach",
+      "kind": "method",
+      "args": [
+        "UnityEngine.Vector3"
+      ],
+      "expected_result": "System.Void",
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "kind": "value_type",
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "kind": "iterator_owner",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "Countdown",
+      "kind": "method",
+      "args": [],
+      "expected_result": "System.Void",
+      "passed": true
+    }
+  ]
+}

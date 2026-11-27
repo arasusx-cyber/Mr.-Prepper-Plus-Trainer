@@ -1,0 +1,646 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using System.Threading;
+using BepInEx.Configuration;
+using HarmonyLib;
+using UnityEngine;
+using Object = System.Object;
+
+class Program
+{
+    static readonly BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
+    static readonly Type T = typeof(MrPrepperPlus);
+    static readonly List<object> results = new List<object>();
+    static readonly string root = Path.Combine(Path.GetTempPath(), "mrprepper-050-tests-" + Guid.NewGuid().ToString("N"));
+    static int failed;
+    static object Invoke(object obj, string method, params object[] args)
+    { try { return T.GetMethod(method, F).Invoke(obj, args); } catch (TargetInvocationException e) { throw e.InnerException; } }
+    static object Read(object obj, string name) { return T.GetField(name, F).GetValue(obj); }
+    static void Set(object obj, string name, object value) { T.GetField(name, F).SetValue(obj, value); }
+    static ConfigEntry<V> Config<V>(MrPrepperPlus p, string name) { return (ConfigEntry<V>)Read(p, name); }
+    static bool[] Flags(MrPrepperPlus p) { return (bool[])Read(p, "cheatEnabled"); }
+    static StatusValue Status(string name) { return (StatusValue)PrepperStatus.main.statusesDictionary[name]; }
+    static void Assert(bool value, string message) { if (!value) throw new Exception(message); }
+    static void Test(string name, Action action)
+    {
+        try { action(); results.Add(new {name, passed = true}); Console.WriteLine("PASS " + name); }
+        catch (Exception e) { failed++; results.Add(new {name, passed = false, error = e.ToString()}); Console.WriteLine("FAIL " + name + ": " + e.Message); }
+    }
+    static MrPrepperPlus Plugin()
+    {
+        var p = new MrPrepperPlus();
+        Set(null, "self", p); Set(null, "craftDepth", 0);
+        Set(p, "game", Assembly.GetExecutingAssembly()); Set(p, "harmony", new Harmony("fixture"));
+        Time.realtimeSinceStartup = 1; Time.timeScale = 1; Time.fixedDeltaTime = .02f;
+        Input.down.Clear(); Input.held.Clear(); GUIUtility.keyboardControl = 0;
+        Input.mouseDown.Clear(); Input.mouseHeld.Clear(); Input.mouseUp.Clear(); Input.mousePosition = new Vector3(); Input.anyKeyDown = false; Time.frameCount = 0;
+        Event.current = new Event(); Screen.width = 1280; Screen.height = 720;
+        Invoke(p, "InitSettings");
+        var available = (bool[])Read(p, "available"); for (int i = 0; i < available.Length; i++) available[i] = true;
+        PrepperStatus.main = new PrepperStatus(); MainPlayer.main = new MainPlayer(); TimeControler.main = new TimeControler();
+        TimeControler.inProgress = false; TimeControler.realTime = new TimeControler.DayTime {hours = 23}; TimeControler.OnFFStop = null;
+        CraftingManager.main = new CraftingManager(); CraftingManager.craftingInProgress = false; CraftingManager.currentOrder = new CraftingManager.Order();
+        SleepManager.main = new SleepManager(); BuffsManager.main = new BuffsManager(); SaveingManager.main = new SaveingManager {path = Path.Combine(root, "game-saves")};
+        ItemsInfo.main = new ItemsInfo(); ItemsInfo.main.itemsDictionary["wood"] = new ItemInfo();
+        ItemsManager.main = new ItemsManager();
+        BepInEx.Paths.BepInExRootPath = Path.Combine(root, "BepInEx");
+        return p;
+    }
+    static void SelectWood(MrPrepperPlus p) { Invoke(p, "Refresh"); Set(p, "chosen", "wood"); }
+    static MrPrepperPlus Restart(MrPrepperPlus old)
+    {
+        var p = Plugin();
+        foreach (var entry in old.Config.entries)
+        {
+            Type type = entry.Value.GetType();
+            p.Config.entries[entry.Key] = Activator.CreateInstance(type, new[] {type.GetField("Value").GetValue(entry.Value)});
+        }
+        Invoke(p, "InitSettings"); Set(p, "knownGame", true); SaveingManager.main.WasLoaded = false;
+        return p;
+    }
+    static ConfigEntry<bool>[] Startup(MrPrepperPlus p) { return (ConfigEntry<bool>[])Read(p, "startupOptions"); }
+    static void Step(MrPrepperPlus p, float delta, bool deliver)
+    { Time.realtimeSinceStartup += delta; if (deliver) ItemsManager.main.ProcessGives(); Invoke(p, "Update"); }
+    static string SaveFolder()
+    {
+        string folder = Path.Combine(root, Guid.NewGuid().ToString("N"), "saves");
+        Directory.CreateDirectory(Path.Combine(folder, "slot1"));
+        File.WriteAllText(Path.Combine(folder, "slot1", "save.dat"), "state-before-trainer");
+        return folder;
+    }
+    static void FinishBackup(MrPrepperPlus p)
+    {
+        object job = Read(p, "backupJob");
+        Assert(job != null, "job missing");
+        FieldInfo done = job.GetType().GetField("done");
+        Assert(SpinWait.SpinUntil(() => (bool)done.GetValue(job), 5000), "backup timeout");
+        Invoke(p, "PollBackup");
+    }
+    static IEnumerator Craft(MrPrepperPlus p, int quantity, int unit)
+    {
+        Set(p, "knownGame", true);
+        CraftingManager.main.Setup(quantity, unit);
+        Invoke(null, "CountdownStartedPost", TimeControler.main);
+        IEnumerator original = (IEnumerator)typeof(CraftingManager).GetMethod("UpdateProgress", F).Invoke(CraftingManager.main, null);
+        object[] args = {CraftingManager.main, original}; Invoke(null, "CraftRoutinePost", args); return (IEnumerator)args[1];
+    }
+    static void Main()
+    {
+        Directory.CreateDirectory(root);
+        Test("all_cheats_default_off_and_shortcuts_preserved", () =>
+        {
+            var p = Plugin(); Assert(Flags(p).All(x => !x), "enabled by default");
+            Assert(((ConfigEntry<KeyCode>[])Read(p, "keys"))[26].Value == KeyCode.F12, "panic default");
+            Assert(!Config<bool>(p, "experimentalStacks").Value, "experimental stacks default on");
+        });
+        Test("float_capacity_restores_after_integer_setting", () =>
+        {
+            var p = Plugin(); Invoke(p, "TickCheat", 11); Assert(Status("CAPACITY").maxPoints == 1000, "not applied");
+            Invoke(p, "RestoreFields", 11); Assert(Status("CAPACITY").maxPoints == 100, "not restored");
+        });
+        Test("external_changes_are_not_overwritten_on_disable", () =>
+        {
+            var p = Plugin(); Invoke(p, "TickCheat", 11); Status("CAPACITY").maxPoints = 450;
+            Invoke(p, "RestoreFields", 11); Assert(Status("CAPACITY").maxPoints == 450, "external value overwritten");
+        });
+        Test("repeated_changes_preserve_original_value", () =>
+        {
+            var p = Plugin(); Invoke(p, "TickCheat", 11); Config<int>(p, "capacity").Value = 2000;
+            Invoke(p, "TickCheat", 11); Invoke(p, "RestoreFields", 11); Assert(Status("CAPACITY").maxPoints == 100, "wrong original");
+        });
+        Test("status_updates_continue_during_hotkey_capture", () =>
+        {
+            var p = Plugin(); Flags(p)[9] = true; Set(p, "capture", 9); Invoke(p, "Update");
+            Assert(Status("STAMINA").points == 100, "refill skipped");
+        });
+        Test("protection_rebinds_after_player_replacement", () =>
+        {
+            var p = Plugin(); Invoke(p, "Protect"); var old = PrepperStatus.main; PrepperStatus.main = new PrepperStatus(); Invoke(p, "Update");
+            Assert(PrepperStatus.main.blocked && !old.blocked, "protection not transferred");
+        });
+        Test("failed_protection_restore_is_reported_and_retried", () =>
+        {
+            var p = Plugin(); Invoke(p, "Protect"); PrepperStatus.main.throwUnblock = true; Invoke(p, "DisableAll");
+            Assert(PrepperStatus.main.blocked && ((string[])Read(p, "failures"))[5] != null, "failed restoration hidden");
+            PrepperStatus.main.throwUnblock = false; Step(p, .3f, false); Assert(!PrepperStatus.main.blocked, "restoration not retried");
+        });
+        Test("nan_movement_never_reaches_player", () =>
+        {
+            var p = Plugin(); Config<float>(p, "moveMultiplier").Value = float.NaN; Invoke(p, "TickCheat", 15);
+            Assert(MainPlayer.main.fWalkingSpeed == 8 && MainPlayer.main.fRunningSpeed == 16, "NaN escaped");
+            Invoke(p, "RestoreFields", 15); Assert(MainPlayer.main.fWalkingSpeed == 4, "movement not restored");
+        });
+        Test("turbo_restores_previous_time_scale", () =>
+        {
+            var p = Plugin(); Time.timeScale = .5f; Time.fixedDeltaTime = .013f; Invoke(p, "Turbo"); Invoke(p, "Turbo");
+            Assert(Time.timeScale == .5f && Time.fixedDeltaTime == .013f, "previous time lost");
+        });
+        Test("pause_after_turbo_restores_original_speed", () =>
+        {
+            var p = Plugin(); Time.timeScale = .5f; Invoke(p, "Turbo"); Invoke(p, "Pause"); Assert(Time.timeScale == 0, "not paused");
+            Invoke(p, "Pause"); Assert(Time.timeScale == .5f, "wrong resume speed");
+        });
+        Test("preexisting_pause_is_preserved_and_normal_button_is_explicit", () =>
+        {
+            var p = Plugin(); Time.timeScale = 0; Invoke(p, "Turbo"); Invoke(p, "Turbo"); Assert(Time.timeScale == 0, "prior pause lost");
+            Invoke(p, "Normal"); Assert(Time.timeScale == 1, "normal not 1x");
+        });
+        Test("panic_works_while_typing_and_capturing", () =>
+        {
+            var p = Plugin(); Invoke(p, "Turbo"); Invoke(p, "Protect"); Flags(p)[11] = true; Invoke(p, "TickCheat", 11);
+            Set(p, "open", true); Set(p, "capture", 9); GUIUtility.keyboardControl = 42; Input.down.Add(KeyCode.F12); Invoke(p, "Update");
+            Assert(Flags(p).All(x => !x) && !PrepperStatus.main.blocked && Time.timeScale == 1 && Status("CAPACITY").maxPoints == 100, "panic incomplete");
+        });
+        Test("fill_respects_normal_limit_even_with_stack_cheat", () =>
+        {
+            var p = Plugin(); Flags(p)[25] = true; Config<bool>(p, "experimentalStacks").Value = true;
+            var item = new InterfaceItem(); ItemsManager.main.inventoryItems = new[] {item}; Invoke(p, "FillStacksOnce");
+            Assert(item.Quantity == 20 && item.Info.maxStack == 20, "overstack created");
+        });
+        Test("fill_skips_bad_metadata_and_refreshes_valid_changes", () =>
+        {
+            var p = Plugin(); var good = new InterfaceItem(); ItemsManager.main.inventoryItems = new[] {good, new InterfaceItem {Info = null}};
+            Invoke(p, "FillStacksOnce"); Assert(good.Quantity == 20 && ItemsManager.main.dirty == 1 && ItemsManager.main.cash == 1, "partial fill not refreshed");
+        });
+        Test("fill_keeps_existing_oversized_stacks_and_reports_them", () =>
+        {
+            var p = Plugin(); var item = new InterfaceItem {Quantity = 30}; ItemsManager.main.inventoryItems = new[] {item}; Invoke(p, "FillStacksOnce");
+            Assert(item.Quantity == 30 && ((string)Read(p, "message")).Contains("ponad limit: 1"), "oversized handling");
+        });
+        Test("cash_refresh_still_runs_if_inventory_refresh_throws", () =>
+        {
+            var p = Plugin(); ItemsManager.main.throwDirty = true; ItemsManager.main.inventoryItems = new[] {new InterfaceItem()};
+            Invoke(p, "FillStacksOnce"); Assert(ItemsManager.main.cash == 1 && ((string[])Read(p, "failures"))[16] != null, "refresh failure hidden");
+        });
+        Test("giver_splits_fifty_into_twenty_twenty_ten", () =>
+        {
+            var p = Plugin(); SelectWood(p); Invoke(p, "QueueGive", 50);
+            for (int i = 0; i < 8; i++) Step(p, .2f, true);
+            Assert(ItemsManager.main.submitted.SequenceEqual(new[] {20, 20, 10}), "batch sizes");
+            Assert(ItemsManager.main.inventoryItems.Sum(x => x.Quantity) == 50 && ItemsManager.main.inventoryItems.All(x => x.Quantity <= 20), "illegal quantity");
+            Assert(Read(p, "giveRequest") == null, "request not completed");
+        });
+        Test("giver_waits_for_delivery_and_stops_after_timeout", () =>
+        {
+            var p = Plugin(); SelectWood(p); Invoke(p, "QueueGive", 50); Step(p, .2f, false); Step(p, 6, false);
+            Assert(ItemsManager.main.submitted.Count == 1 && Read(p, "giveRequest") == null, "unconfirmed batches continued");
+        });
+        Test("giver_stops_if_inventory_is_full", () =>
+        {
+            var p = Plugin(); SelectWood(p); ItemsManager.main.maxSlots = 1; Invoke(p, "QueueGive", 50);
+            Step(p, .2f, true); Step(p, .2f, true); Step(p, .2f, true); Step(p, 6, true);
+            Assert(ItemsManager.main.submitted.SequenceEqual(new[] {20, 20}) && ItemsManager.main.inventoryItems.Sum(x => x.Quantity) == 20 && Read(p, "giveRequest") == null, "full inventory continued");
+        });
+        Test("giver_checks_nonstackable_items_in_single_units", () =>
+        {
+            var p = Plugin(); ItemsInfo.main.GetItemInfo("wood").stackable = false; SelectWood(p); Invoke(p, "QueueGive", 3);
+            for (int i = 0; i < 8; i++) Step(p, .2f, true);
+            Assert(ItemsManager.main.submitted.SequenceEqual(new[] {1, 1, 1}) && ItemsManager.main.inventoryItems.All(x => x.Quantity == 1), "nonstackable batches");
+        });
+        Test("giver_stops_after_inventory_instance_changes", () =>
+        {
+            var p = Plugin(); SelectWood(p); Invoke(p, "QueueGive", 50); var old = ItemsManager.main; ItemsManager.main = new ItemsManager(); Step(p, .2f, false);
+            Assert(old.submitted.Count == 0 && ItemsManager.main.submitted.Count == 0 && Read(p, "giveRequest") == null, "scene change ignored");
+        });
+        Test("experimental_stack_hook_is_suppressed_during_give", () =>
+        {
+            var p = Plugin(); SelectWood(p); Flags(p)[25] = true; Config<bool>(p, "experimentalStacks").Value = true; Invoke(p, "QueueGive", 10);
+            var item = new InterfaceItem(); object[] args = {new object[] {item, new InterfaceItem(), 1}, null}; Invoke(null, "StackPre", args);
+            Assert(item.Info.maxStack == 20 && args[1] == null, "stack experiment affected giver");
+        });
+        Test("stack_finalizer_restores_after_exception", () =>
+        {
+            var p = Plugin(); Flags(p)[25] = true; Config<bool>(p, "experimentalStacks").Value = true;
+            var item = new InterfaceItem(); object[] args = {new object[] {item, new InterfaceItem(), 1}, null}; Invoke(null, "StackPre", args);
+            Assert(item.Info.maxStack == 999, "prefix not applied"); var e = new IOException("fixture");
+            object returned = Invoke(null, "StackFinal", e, args[1]); Assert(item.Info.maxStack == 20 && Object.ReferenceEquals(returned, e), "finalizer lost state/error");
+        });
+        Test("build_finalizer_restores_and_keeps_original_exception", () =>
+        {
+            var p = Plugin(); Flags(p)[12] = true; var grid = new RocketBuilderGrid(); object[] args = {grid, null}; Invoke(null, "BuildPre", args);
+            Assert(grid.timeNeeded == 1, "build not shortened"); var e = new IOException("fixture");
+            object returned = Invoke(null, "BuildFinal", e, args[1]); Assert(grid.timeNeeded == 60 && Object.ReferenceEquals(returned, e), "build cleanup lost state/error");
+        });
+        Test("stack_finalizer_preserves_replaced_item_metadata", () =>
+        {
+            var p = Plugin(); Flags(p)[25] = true; Config<bool>(p, "experimentalStacks").Value = true;
+            var item = new InterfaceItem(); var original = item.Info; object[] args = {new object[] {item, new InterfaceItem(), 1}, null}; Invoke(null, "StackPre", args);
+            var replacement = new ItemInfo {maxStack = 40}; item.Info = replacement; Invoke(null, "StackFinal", null, args[1]);
+            Assert(original.maxStack == 20 && Object.ReferenceEquals(item.Info, replacement) && replacement.maxStack == 40, "game metadata replaced by cleanup");
+        });
+        Test("free_craft_scope_cleans_on_exception_and_leaves_other_removals", () =>
+        {
+            var p = Plugin(); Flags(p)[14] = true; object[] state = {false}; Invoke(null, "CraftScopePre", state);
+            object[] removal = {3, 0, false}; Assert(!(bool)Invoke(null, "FreeRemovePre", removal) && (int)removal[1] == 3, "craft ingredients not retained");
+            var e = new IOException("fixture"); Assert(Object.ReferenceEquals(Invoke(null, "CraftScopeFinal", e, state[0]), e), "exception changed");
+            removal = new object[] {3, 0, false}; Assert((bool)Invoke(null, "FreeRemovePre", removal) && (int)Read(null, "craftDepth") == 0, "ordinary removal blocked");
+        });
+        Test("partial_build_support_is_reported_and_finalizer_registered", () =>
+        {
+            var p = Plugin(); Array.Clear((bool[])Read(p, "available")); Invoke(p, "InstallPatches");
+            string status = (string)Invoke(p, "FeatureStatus", 12); Assert(status.Contains("2/3"), "partial support hidden: " + status);
+            var registrations = ((Harmony)Read(p, "harmony")).registrations;
+            Assert(registrations.Any(x => x.original.Name == "BuildNextPhase" && x.finalizer != null && x.finalizer.method.Name == "BuildFinal"), "finalizer not registered");
+        });
+        Test("missing_game_assembly_does_not_crash_installation", () =>
+        {
+            var p = Plugin(); Set(p, "game", null); Array.Clear((bool[])Read(p, "available")); Invoke(p, "InstallPatches");
+            Assert(!((bool[])Read(p, "available"))[12] && ((bool[])Read(p, "available"))[26], "missing game handling");
+        });
+        Test("profiles_disable_experiments_and_restore_old_overrides", () =>
+        {
+            var p = Plugin(); Flags(p)[25] = Flags(p)[14] = true; Invoke(p, "Turbo"); Invoke(p, "ApplyProfile", 1);
+            Assert(!Flags(p)[25] && !Flags(p)[14] && Flags(p)[11] && Flags(p)[12] && Time.timeScale == 1, "profile settings wrong");
+            Invoke(p, "ApplyProfile", 0); Assert(Flags(p).All(x => !x) && Status("CAPACITY").maxPoints == 100, "normal profile not restored");
+        });
+        Test("window_is_clamped_to_small_screen", () =>
+        {
+            var p = Plugin(); Rect rect = (Rect)Invoke(null, "FitWindow", new Rect(900, -30, 2000, 1200), 640, 480, false);
+            Assert(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= 640 && rect.y + rect.height <= 480, "window off screen");
+        });
+        Test("window_sanitizes_nonfinite_configuration", () =>
+        {
+            var p = Plugin(); Rect rect = (Rect)Invoke(null, "FitWindow", new Rect(float.NaN, float.PositiveInfinity, float.NaN, float.PositiveInfinity), 640, 480, false);
+            Assert(float.IsFinite(rect.x) && float.IsFinite(rect.y) && float.IsFinite(rect.width) && float.IsFinite(rect.height), "invalid geometry");
+        });
+        Test("language_changes_feature_names", () =>
+        {
+            var p = Plugin(); Config<string>(p, "language").Value = "EN"; Assert((string)Invoke(p, "Name", 8) == "Satiety / health", "language unchanged");
+        });
+        Test("favorites_and_custom_categories_round_trip_special_ids", () =>
+        {
+            var p = Plugin(); string id = "drzewo|metal=żółte";
+            ((List<string>)Read(p, "items")).Add(id); Set(p, "chosen", id); Invoke(p, "ToggleFavorite"); Invoke(p, "SetCategory", 2);
+            string favorites = Config<string>(p, "favoriteConfig").Value, categories = Config<string>(p, "categoryConfig").Value;
+            var next = Plugin(); Config<string>(next, "favoriteConfig").Value = favorites; Config<string>(next, "categoryConfig").Value = categories; Invoke(next, "InitInventorySettings");
+            Assert(((HashSet<string>)Read(next, "favorites")).Contains(id) && (int)Invoke(next, "Category", id) == 2, "preferences not preserved");
+        });
+        Test("all_menu_tabs_run_with_balanced_layout_scopes_in_fixture", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); SelectWood(p);
+            foreach (string language in new[] {"PL", "EN"}) for (int i = 0; i < 5; i++)
+            { Config<string>(p, "language").Value = language; Set(p, "tab", i); Invoke(p, "OnGUI"); }
+            Assert(GUILayout.horizontal == 0 && GUILayout.scroll == 0, "unbalanced layout scopes");
+        });
+        Test("backup_copies_nested_files_and_writes_hash_manifest", () =>
+        {
+            Plugin(); string source = SaveFolder(), destination = Path.Combine(Path.GetDirectoryName(source), "backups");
+            string backup = (string)Invoke(null, "CreateBackup", source, destination);
+            Assert(File.ReadAllText(Path.Combine(backup, "files", "slot1", "save.dat")) == "state-before-trainer", "backup bytes differ");
+            Assert(File.ReadAllText(Path.Combine(backup, "BACKUP.txt")).Contains("slot1" + Path.DirectorySeparatorChar + "save.dat"), "manifest missing file");
+            Assert(!Directory.GetDirectories(destination).Any(x => x.EndsWith(".partial")), "partial leaked");
+        });
+        Test("backup_rejects_destination_inside_source", () =>
+        {
+            Plugin(); string source = SaveFolder(); bool rejected = false;
+            try { Invoke(null, "CreateBackup", source, Path.Combine(source, "backups")); } catch (IOException) { rejected = true; }
+            Assert(rejected && File.Exists(Path.Combine(source, "slot1", "save.dat")), "nested backup accepted/source altered");
+        });
+        Test("backup_rejects_symbolic_links", () =>
+        {
+            Plugin(); string source = SaveFolder(); string outside = Path.Combine(root, "outside.txt"); File.WriteAllText(outside, "outside");
+            File.CreateSymbolicLink(Path.Combine(source, "link.txt"), outside); bool rejected = false;
+            try { Invoke(null, "CreateBackup", source, Path.Combine(Path.GetDirectoryName(source), "backups")); } catch (IOException) { rejected = true; }
+            Assert(rejected, "link followed");
+        });
+        Test("failed_auto_backup_prevents_inventory_mutation", () =>
+        {
+            var p = Plugin(); Config<string>(p, "saveDirectory").Value = Path.Combine(root, "does-not-exist"); Config<bool>(p, "autoBackup").Value = true;
+            bool mutated = false; Invoke(p, "QueueInventoryAction", (Action)(() => mutated = true)); FinishBackup(p);
+            Assert(!mutated && Read(p, "pendingInventoryAction") == null && ((string)Read(p, "message")).Contains("anulowana"), "mutation after failed backup");
+        });
+        Test("successful_auto_backup_precedes_inventory_operation", () =>
+        {
+            var p = Plugin(); Config<string>(p, "saveDirectory").Value = SaveFolder(); Config<bool>(p, "autoBackup").Value = true;
+            bool mutated = false; Invoke(p, "QueueInventoryAction", (Action)(() => { Assert(Directory.Exists((string)Read(p, "lastBackupPath")), "operation preceded backup"); mutated = true; })); FinishBackup(p);
+            Assert(mutated, "operation not resumed");
+        });
+        Test("panic_cancels_action_waiting_for_backup", () =>
+        {
+            var p = Plugin(); Config<string>(p, "saveDirectory").Value = SaveFolder(); Config<bool>(p, "autoBackup").Value = true;
+            bool mutated = false; Invoke(p, "QueueInventoryAction", (Action)(() => mutated = true)); Invoke(p, "DisableAll"); FinishBackup(p);
+            Assert(!mutated, "cancelled action executed");
+        });
+        Test("panic_key_preempts_an_already_completed_backup_callback", () =>
+        {
+            var p = Plugin(); Config<string>(p, "saveDirectory").Value = SaveFolder(); Config<bool>(p, "autoBackup").Value = true;
+            bool mutated = false; Invoke(p, "QueueInventoryAction", (Action)(() => mutated = true));
+            object job = Read(p, "backupJob"); FieldInfo done = job.GetType().GetField("done");
+            Assert(SpinWait.SpinUntil(() => (bool)done.GetValue(job), 5000), "backup timeout");
+            Input.down.Add(KeyCode.F12); Invoke(p, "Update"); Input.down.Clear(); Invoke(p, "Update");
+            Assert(!mutated, "panic did not preempt backup callback");
+        });
+        Test("diagnostic_report_describes_partial_support_and_pending_features", () =>
+        {
+            var p = Plugin(); Array.Clear((bool[])Read(p, "available")); Invoke(p, "InstallPatches");
+            string report = (string)Invoke(p, "DiagnosticText");
+            Assert(report.Contains("2/3") && report.Contains("Anti-faint") && report.Contains("synchronous"), "diagnostics overclaims support");
+        });
+        Test("advanced_hooks_are_rejected_for_an_unknown_binary", () =>
+        {
+            var p = Plugin(); Array.Clear((bool[])Read(p, "available")); Invoke(p, "InstallAdvancedPatches");
+            Assert(!((bool[])Read(p, "available"))[27] && !((bool[])Read(p, "available"))[28] && !((bool[])Read(p, "available"))[29] && !((bool[])Read(p, "available"))[30], "unknown revision accepted");
+        });
+        Test("advanced_hook_contracts_accept_the_native_shaped_fixture", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Array.Clear((bool[])Read(p, "available")); Invoke(p, "InstallAdvancedPatches");
+            Assert(((bool[])Read(p, "available"))[27] && ((bool[])Read(p, "available"))[28] && ((bool[])Read(p, "available"))[29] && ((bool[])Read(p, "available"))[30], "advanced hook contract failed");
+        });
+        Test("no_faint_blocks_normal_collapse_but_preserves_force_die_and_arrest", () =>
+        {
+            var p = Plugin(); Flags(p)[27] = true; var health = new V1PlayerHealth();
+            Assert(!(bool)Invoke(null, "NoFaintPre", health) && !health.dead, "collapse allowed");
+            MainPlayer.main.ForceDie = true; Assert((bool)Invoke(null, "NoFaintPre", health), "ForceDie blocked");
+            MainPlayer.main.ForceDie = false; health.agentTriggeredDeath = true; Assert((bool)Invoke(null, "NoFaintPre", health), "arrest blocked");
+        });
+        Test("no_faint_blocks_night_collapse_and_cleans_night_effects", () =>
+        {
+            var p = Plugin(); Flags(p)[27] = true;
+            Assert(!(bool)Invoke(null, "SoftDeathPre", new V1PlayerHealth()), "night collapse allowed");
+            Assert(!SleepManager.main.sleepTime && !SleepManager.main.clock.active && SleepManager.main.timeLoseSightValue == 0 && !SleepManager.main.blurred, "night effects retained");
+        });
+        Test("night_bypass_keeps_manual_sleep_and_restarts_native_night_on_disable", () =>
+        {
+            var p = Plugin(); Flags(p)[28] = true; Invoke(p, "MaintainNightBypass");
+            Assert(!(bool)Invoke(null, "NightStartPre", SleepManager.main), "automatic night not suppressed");
+            SleepManager.main.Sleep(0); Invoke(p, "MaintainNightBypass"); Assert(SleepManager.main.manualSleeps == 1 && SleepManager.main.state == SleepManager.State.sleeping, "manual sleep disturbed");
+            SleepManager.main.state = SleepManager.State.sleepPossible; Flags(p)[28] = false; Invoke(p, "RestoreNightController");
+            Assert(SleepManager.main.starts == 1, "native controller not restarted");
+        });
+        Test("instant_room_finishes_only_the_room_the_player_is_building", () =>
+        {
+            var p = Plugin(); Flags(p)[29] = true; var active = new RoomManager(); var preview = new RoomManager(); MainPlayer.main.hBuildingRoom = active;
+            object[] wrong = {preview, false}; Invoke(null, "InstantRoomPre", wrong); Assert(preview.fConstructionProgress == .25f && !(bool)wrong[1], "preview was completed");
+            TimeControler.main.StartCountdown(60); Invoke(null, "CountdownStartedPost", TimeControler.main);
+            object[] right = {active, false}; Invoke(null, "InstantRoomPre", right); float result = active.AddProgress(); Invoke(null, "InstantRoomPost", active, result, right[1]);
+            Assert(active.rewards == 1 && !active.bConstructed && result == 1, "native reward branch skipped");
+            MainPlayer.main.hBuildingRoom = null; Invoke(p, "UpdateAdvanced"); Assert(!TimeControler.inProgress && TimeControler.main.doneCalls == 1, "native room timer completion was not called");
+        });
+        Test("instant_builder_uses_native_completion_once", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[29] = true;
+            var builder = new BuilderManager {building = true, finishTime = TimeControler.realTime.ToMinutes() + 100};
+            TimeControler.main.StartCountdown(100); Invoke(null, "CountdownStartedPost", TimeControler.main); Invoke(null, "BuilderClockPost", builder);
+            TimeControler.OnFFStop = delegate { if (builder.building) { builder.StopBuilding(false); if (builder.IsWorkDone()) builder.OnFinishBuilding(); } };
+            Invoke(p, "UpdateAdvanced"); Invoke(p, "UpdateAdvanced");
+            Assert(builder.finishCalls == 1 && !builder.building && builder._remainingMinutes == 0 && !TimeControler.inProgress && TimeControler.main.doneCalls == 1, "builder completion duplicated/missed");
+        });
+        Test("instant_builder_does_not_stop_a_newer_unrelated_countdown", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[29] = true;
+            var builder = new BuilderManager {building = true}; TimeControler.main.StartCountdown(60); Invoke(null, "CountdownStartedPost", TimeControler.main); Invoke(null, "BuilderClockPost", builder);
+            TimeControler.main.StartCountdown(90); Invoke(null, "CountdownStartedPost", TimeControler.main); Invoke(p, "UpdateAdvanced");
+            Assert(TimeControler.inProgress && TimeControler.main.currentCountdownMinutes == 90 && builder.finishCalls == 0, "unrelated timer touched");
+        });
+        Test("builder_completion_does_not_reenter_a_new_job_started_by_its_callback", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[29] = true; var builder = new BuilderManager {building = true};
+            TimeControler.main.StartCountdown(60); Invoke(null, "CountdownStartedPost", TimeControler.main); Invoke(null, "BuilderClockPost", builder);
+            TimeControler.OnFFStop = delegate
+            {
+                if (builder.finishCalls != 0) return;
+                builder.StopBuilding(false); builder.OnFinishBuilding(); builder.building = true;
+                builder.finishTime = TimeControler.realTime.ToMinutes() + 90; TimeControler.main.StartCountdown(90);
+                Invoke(null, "CountdownStartedPost", TimeControler.main); Invoke(null, "BuilderClockPost", builder);
+            };
+            Invoke(p, "UpdateAdvanced");
+            Assert(builder.finishCalls == 1 && builder.building && TimeControler.main.currentCountdownMinutes == 90 && TimeControler.inProgress, "new job completed/replaced in old callback");
+        });
+        Test("instant_craft_completes_the_whole_order_and_keeps_native_cost_callbacks", () =>
+        {
+            var p = Plugin(); Flags(p)[30] = true; IEnumerator routine = Craft(p, 3, 10);
+            Assert(!routine.MoveNext(), "small order not completed in first step"); Invoke(p, "UpdateAdvanced");
+            Assert(CraftingManager.main.outputs == 3 && CraftingManager.main.ingredients == 6 && CraftingManager.currentOrder.item.quantity == 0 && !TimeControler.inProgress && TimeControler.main.doneCalls == 1, "wrong outputs/costs/native completion");
+        });
+        Test("instant_craft_limits_work_per_frame_and_respects_pause", () =>
+        {
+            var p = Plugin(); Flags(p)[30] = true; IEnumerator routine = Craft(p, 60, 5);
+            Assert(routine.MoveNext() && CraftingManager.main.outputs == 25, "unbounded frame work");
+            Time.timeScale = 0; routine.MoveNext(); Assert(CraftingManager.main.outputs == 25, "progressed while paused");
+            Time.timeScale = 1; Assert(routine.MoveNext(), "second burst missing"); Assert(!routine.MoveNext(), "last burst incomplete"); Invoke(p, "UpdateAdvanced");
+            Assert(CraftingManager.main.outputs == 60 && !TimeControler.inProgress, "large order incomplete");
+        });
+        Test("disabling_instant_restores_the_remaining_native_countdown", () =>
+        {
+            var p = Plugin(); Flags(p)[30] = true; IEnumerator routine = Craft(p, 60, 5); routine.MoveNext();
+            Assert(!TimeControler.main.armed, "countdown not suspended"); Invoke(p, "DisableAll");
+            Assert(TimeControler.main.armed && TimeControler.main.currentCountdownMinutes == 175 && CraftingManager.main.outputs == 25, "remaining work not resumed");
+            routine.MoveNext(); Assert(CraftingManager.main.outputs == 25, "instant remained active"); ((IDisposable)routine).Dispose();
+        });
+        Test("fast_craft_overrides_native_five_minute_minimum_per_item", () =>
+        {
+            var p = Plugin(); Flags(p)[13] = true; IEnumerator routine = Craft(p, 3, 5); Assert(routine.MoveNext(), "order ended early");
+            Assert(CraftingManager.main.singleTiemMinutes == 1 && CraftingManager.main.allMinutesForCraftAnim == 3 && TimeControler.main.currentCountdownMinutes == 3 && TimeControler.main.armed, "five minute floor retained");
+            Assert(CraftingManager.currentOrder.item.nextMinutesDone == 2 && CraftingManager.main.outputs == 0, "premature output"); ((IDisposable)routine).Dispose();
+        });
+        Test("native_zero_stack_limit_means_nine_hundred_ninety_nine", () =>
+        {
+            var p = Plugin(); Assert((int)Invoke(p, "NativeLimit", new ItemInfo {maxStack = 0}) == 999, "native zero convention lost");
+        });
+        Test("giver_identifies_copied_metadata_by_confirmed_item_name", () =>
+        {
+            var p = Plugin(); SelectWood(p); ItemsManager.main.inventoryItems = new[] {new InterfaceItem {Info = new ItemInfo {DisplayName = "different translation"}, Quantity = 5}};
+            Invoke(p, "QueueGive", 10); for (int i = 0; i < 4; i++) Step(p, .3f, true);
+            Assert(Read(p, "giveRequest") == null && ItemsManager.main.inventoryItems.Sum(x => x.Quantity) == 15, "copied metadata was not recognized");
+        });
+        Test("giver_does_not_submit_or_timeout_while_paused", () =>
+        {
+            var p = Plugin(); SelectWood(p); Invoke(p, "QueueGive", 50); Time.timeScale = 0; Step(p, 20, false);
+            Assert(ItemsManager.main.submitted.Count == 0 && Read(p, "giveRequest") != null, "submitted during pause");
+            Time.timeScale = 1; Step(p, .2f, false); Assert(ItemsManager.main.submitted.Count == 1, "did not resume");
+        });
+        Test("save_folder_comes_from_the_game_method", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Invoke(p, "DiscoverSaveDirectory");
+            Assert(Config<string>(p, "saveDirectory").Value == Path.GetFullPath(SaveingManager.main.path), "save path guessed");
+        });
+        Test("free_craft_avoids_the_workbench_box_fallback_only_inside_craft", () =>
+        {
+            var p = Plugin(); Flags(p)[14] = true; object[] outside = {0}; Invoke(null, "FreeCraftCountPost", outside); Assert((int)outside[0] == 0, "normal inventory query changed");
+            object[] state = {false}; Invoke(null, "CraftScopePre", state); object[] inside = {0}; Invoke(null, "FreeCraftCountPost", inside); Assert((int)inside[0] == 1, "workbench fallback still active");
+            Invoke(null, "CraftScopeFinal", null, state[0]); outside = new object[] {0}; Invoke(null, "FreeCraftCountPost", outside); Assert((int)outside[0] == 0, "scope leaked");
+        });
+        Test("native_fill_refreshes_the_changed_item_ui", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var item = new InterfaceItem(); ItemsManager.main.inventoryItems = new[] {item}; Invoke(p, "FillStacksOnce");
+            Assert(item.Quantity == 20 && item.drag.refreshes == 1 && ItemsManager.main.dirty == 1, "item UI not refreshed");
+        });
+        Test("fast_build_keeps_persistent_command_duration_unchanged", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[12] = true; var command = new BuilderCommand {timeNeeded = 600};
+            Invoke(null, "GeneralBuildPre", command); Assert(command.timeNeeded == 600, "saved progress denominator changed");
+            object[] minutes = {600}; Invoke(null, "BuilderClockPre", minutes); Assert((int)minutes[0] == 1, "runtime duration was not shortened");
+        });
+        Test("trainer_mouse_blocks_down_held_up_inside_window", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100};
+            Input.mouseDown.Add(0); Input.mouseHeld.Add(0); Assert(!(bool)Invoke(null, "GameMouseDown", 0) && !(bool)Invoke(null, "GameMouseHeld", 0), "click leaked");
+            Time.frameCount++; Input.mouseDown.Clear(); Input.mouseHeld.Clear(); Input.mouseUp.Add(0); Assert(!(bool)Invoke(null, "GameMouseUp", 0), "release leaked");
+        });
+        Test("trainer_mouse_preserves_clicks_outside_or_when_disabled", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 2, y = 2}; Input.mouseDown.Add(0); Input.mouseHeld.Add(0);
+            Assert((bool)Invoke(null, "GameMouseDown", 0), "outside click blocked");
+            Time.frameCount++; Config<bool>(p, "blockClicksThroughWindow").Value = false; Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100};
+            Assert((bool)Invoke(null, "GameMouseDown", 0), "disabled option blocked click");
+        });
+        Test("trainer_drag_release_stays_blocked_after_window_closes", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100}; Input.mouseDown.Add(0); Input.mouseHeld.Add(0);
+            Invoke(null, "GameMouseDown", 0); Set(p, "open", false); Input.mousePosition = new Vector3 {x = 2, y = 2};
+            Time.frameCount++; Input.mouseDown.Clear(); Input.mouseHeld.Clear(); Input.mouseUp.Add(0); Assert(!(bool)Invoke(null, "GameMouseUp", 0), "closing release leaked");
+            Time.frameCount++; Input.mouseUp.Clear(); Invoke(p, "PollPointerCapture"); Time.frameCount++; Input.mouseDown.Add(0); Input.mouseHeld.Add(0);
+            Assert((bool)Invoke(null, "GameMouseDown", 0), "capture never released");
+        });
+        Test("trainer_mouse_scroll_block_does_not_block_keyboard_axes", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100}; Input.held.Add(KeyCode.F9);
+            Assert((float)Invoke(null, "GameAxis", "Mouse ScrollWheel") == 0 && (float)Invoke(null, "GameAxis", "Horizontal") == 1 && (bool)Invoke(null, "GameKey", KeyCode.F9), "axis/key scope wrong");
+        });
+        Test("trainer_native_ui_blocks_game_button_but_marks_pointer_over_ui", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100};
+            object[] over = {-1, false}; Assert(!(bool)Invoke(null, "PointerOverUIPre", over) && (bool)over[1], "world UI check not blocked");
+            object[] button = {0, true}; Assert(!(bool)Invoke(null, "UIMousePre", button) && !(bool)button[1], "underlying native UI click leaked");
+        });
+        Test("trainer_minimized_window_does_not_block_the_old_full_rectangle", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Set(p, "minimized", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 300}; Input.mouseDown.Add(0);
+            Assert((bool)Invoke(null, "GameMouseDown", 0), "invisible old area blocked");
+        });
+        Test("input_transpiler_changes_mouse_calls_and_preserves_instruction_identity", () =>
+        {
+            var p = Plugin(); var instruction = new HarmonyLib.CodeInstruction {opcode = System.Reflection.Emit.OpCodes.Call, operand = typeof(Input).GetMethod("GetMouseButtonDown")};
+            var code = (IEnumerable<HarmonyLib.CodeInstruction>)Invoke(null, "GuardInputTranspiler", (object)new[] {instruction}); var changed = code.Single();
+            Assert(Object.ReferenceEquals(changed, instruction) && ((MethodInfo)changed.operand).Name == "GameMouseDown", "transpiler mapping/labels lost");
+        });
+        Test("native_ui_release_for_drag_started_outside_trainer_is_preserved", () =>
+        {
+            var p = Plugin(); Set(p, "open", true); Input.mousePosition = new Vector3 {x = 100, y = Screen.height - 100}; Input.mouseUp.Add(0);
+            object[] up = {0, false}; Assert((bool)Invoke(null, "UIMouseUpPre", up), "external drag release swallowed");
+        });
+        Test("backpack_removes_only_selected_stack_with_native_partial_removal", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var first = new InterfaceItem {Quantity = 20}; var selected = new InterfaceItem {Quantity = 12};
+            ItemsManager.main.inventoryItems = new[] {first, selected}; Set(p, "selectedBackpackItem", selected);
+            Invoke(p, "QueueDeleteBackpack", 3, false);
+            Assert(first.Quantity == 20 && selected.Quantity == 9 && Object.ReferenceEquals(ItemsManager.main.lastRemoved, selected), "wrong stack or amount");
+            Assert(selected.drag.refreshes == 1 && ItemsManager.main.dirty == 1 && ItemsManager.main.cash == 1, "native/UI refresh missing");
+        });
+        Test("backpack_full_stack_accepts_native_false_result_and_clears_selection", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var selected = new InterfaceItem {Quantity = 8}; ItemsManager.main.inventoryItems = new[] {selected}; Set(p, "selectedBackpackItem", selected);
+            Invoke(p, "QueueDeleteBackpack", 0, true);
+            Assert(selected.Quantity == 0 && ItemsManager.main.inventoryItems.Length == 0 && Read(p, "selectedBackpackItem") == null, "full stack not removed");
+            Assert(((string)Read(p, "message")).Contains("8"), "native false treated as failure");
+        });
+        Test("backpack_rejects_invalid_counts_and_items_outside_backpack", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var selected = new InterfaceItem {Quantity = 2}; ItemsManager.main.inventoryItems = new[] {selected}; Set(p, "selectedBackpackItem", selected);
+            foreach (int count in new[] {0, -1, 3}) { bool rejected = false; try { Invoke(p, "QueueDeleteBackpack", count, false); } catch (ArgumentOutOfRangeException) { rejected = true; } Assert(rejected, "bad amount accepted"); }
+            selected.playerItem = false; bool outside = false; try { Invoke(p, "QueueDeleteBackpack", 1, false); } catch (InvalidOperationException) { outside = true; }
+            Assert(outside && selected.Quantity == 2 && ItemsManager.main.removedCalls == 0, "foreign item removed");
+        });
+        Test("backpack_pending_backup_rejects_replaced_manager_and_changed_whole_stack", () =>
+        {
+            foreach (bool changeManager in new[] {false, true})
+            {
+                var p = Plugin(); Set(p, "knownGame", true); Config<bool>(p, "autoBackup").Value = true; Config<string>(p, "saveDirectory").Value = SaveFolder();
+                var selected = new InterfaceItem {Quantity = 8}; var original = ItemsManager.main; original.inventoryItems = new[] {selected}; Set(p, "selectedBackpackItem", selected);
+                Invoke(p, "QueueDeleteBackpack", 0, true);
+                if (changeManager) ItemsManager.main = new ItemsManager(); else selected.Quantity = 7;
+                FinishBackup(p); Assert(original.removedCalls == 0, "stale queued operation executed");
+            }
+        });
+        Test("backpack_failed_backup_prevents_removal", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Config<bool>(p, "autoBackup").Value = true; Config<string>(p, "saveDirectory").Value = Path.Combine(root, "missing");
+            var item = new InterfaceItem {Quantity = 10}; ItemsManager.main.inventoryItems = new[] {item}; Set(p, "selectedBackpackItem", item);
+            Invoke(p, "QueueDeleteBackpack", 1, false); FinishBackup(p); Assert(item.Quantity == 10 && ItemsManager.main.removedCalls == 0, "removed without backup");
+        });
+        Test("backpack_view_balances_layout_and_lists_live_player_stacks", () =>
+        {
+            var p = Plugin(); ItemsManager.main.inventoryItems = new[] {new InterfaceItem {Quantity = 4}, new InterfaceItem {Quantity = 0}, new InterfaceItem {playerItem = false}};
+            Invoke(p, "RefreshBackpack", false); Assert(((ICollection)Read(p, "backpackRows")).Count == 1, "invalid rows shown");
+            Set(p, "itemsView", 1); Invoke(p, "DrawItems", 300f); Assert(GUILayout.horizontal == 0 && GUILayout.scroll == 0, "layout scope leaked");
+        });
+        Test("enabled_options_restore_after_native_late_load_and_keep_numeric_values", () =>
+        {
+            var old = Plugin(); Flags(old)[9] = Flags(old)[11] = Flags(old)[15] = Flags(old)[29] = true;
+            Config<int>(old, "capacity").Value = 2400; Config<float>(old, "moveMultiplier").Value = 2.5f; Invoke(old, "SaveSettings");
+            var p = Restart(old); Step(p, 2, false); Assert(!Flags(p)[9] && !Flags(p)[29], "restored before load finished");
+            Invoke(p, "SaveSettings"); Assert(Startup(p)[9].Value && Startup(p)[29].Value, "waiting preferences erased");
+            SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Assert(Flags(p)[9] && Flags(p)[11] && Flags(p)[15] && Flags(p)[29], "selected options not restored");
+            Assert(Status("CAPACITY").maxPoints == 2400 && MainPlayer.main.fWalkingSpeed == 10 && Status("STAMINA").points == 100, "saved numeric values not used");
+        });
+        Test("shutdown_cleanup_does_not_erase_enabled_selection", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); Invoke(old, "Act", 5); Invoke(old, "Act", 1); Invoke(old, "OnDestroy");
+            Assert(!Flags(old)[9] && !PrepperStatus.main.blocked && Time.timeScale == 1, "runtime not cleaned up");
+            Assert(Startup(old)[9].Value && Startup(old)[5].Value && Startup(old)[1].Value, "shutdown overwrote preferences");
+            var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Assert(Flags(p)[9] && PrepperStatus.main.blocked && Time.timeScale == Config<float>(p, "speed").Value, "shutdown selection not restored");
+        });
+        Test("panic_cancels_pending_restore_and_persists_all_off", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); Invoke(old, "Act", 1); var p = Restart(old);
+            Input.down.Add(KeyCode.F12); Invoke(p, "Update"); Input.down.Clear(); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Assert(!Flags(p)[9] && Time.timeScale == 1 && !Startup(p)[9].Value && !Startup(p)[1].Value, "panic restored pending options");
+            var again = Restart(p); SaveingManager.main.WasLoaded = true; Step(again, 1, false); Assert(!Flags(again)[9], "panic not saved");
+        });
+        Test("remember_can_be_disabled_without_turning_off_live_cheats", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); Invoke(old, "SetRememberEnabledOptions", false);
+            Assert(Flags(old)[9] && !Startup(old)[9].Value, "disabled remembering altered live choice");
+            var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false); Assert(!Flags(p)[9], "disabled remembering restored a cheat");
+        });
+        Test("re_enabling_remember_saves_current_selection", () =>
+        {
+            var old = Plugin(); Invoke(old, "SetRememberEnabledOptions", false); Invoke(old, "Act", 9); Invoke(old, "SetRememberEnabledOptions", true);
+            var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false); Assert(Flags(p)[9], "current selection not remembered");
+        });
+        Test("one_shot_actions_and_temporary_pause_are_never_replayed", () =>
+        {
+            var old = Plugin(); foreach (string id in new[] {"Give", "Stacks", "Pauza", "Menu", "DisableAll"}) old.Config.Bind("StartupV1", id, true);
+            Invoke(old, "Pause"); Invoke(old, "SaveSettings"); var p = Restart(old); SaveingManager.main.WasLoaded = true;
+            var item = new InterfaceItem {Quantity = 1}; ItemsManager.main.inventoryItems = new[] {item}; Step(p, 1, false);
+            Assert(Time.timeScale == 1 && item.Quantity == 1 && ItemsManager.main.submitted.Count == 0 && ItemsManager.main.removedCalls == 0, "one-shot or pause replayed");
+        });
+        Test("restore_waits_for_native_objects_and_unpaused_clock", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); var p = Restart(old); SaveingManager.main.WasLoaded = true; MainPlayer.main = null;
+            Step(p, 1, false); Assert(!Flags(p)[9] && Startup(p)[9].Value, "missing player accepted"); MainPlayer.main = new MainPlayer(); Time.timeScale = 0;
+            Step(p, 1, false); Assert(!Flags(p)[9], "restored while paused/loading"); Time.timeScale = 1; Step(p, 1, false); Assert(Flags(p)[9], "restore never retried");
+        });
+        Test("manual_toggle_cancels_that_pending_startup_option", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); var p = Restart(old); Invoke(p, "Act", 9); Invoke(p, "Act", 9);
+            SaveingManager.main.WasLoaded = true; Step(p, 1, false); Assert(!Flags(p)[9] && !Startup(p)[9].Value, "manual off was undone by pending restore");
+        });
+        Test("unavailable_and_unapproved_experimental_modes_are_skipped", () =>
+        {
+            var old = Plugin(); Flags(old)[9] = Flags(old)[25] = true; Invoke(old, "SaveSettings"); var p = Restart(old); ((bool[])Read(p, "available"))[9] = false;
+            SaveingManager.main.WasLoaded = true; Step(p, 1, false); Assert(!Flags(p)[9] && !Flags(p)[25], "unavailable or disallowed mode activated");
+        });
+        Test("profile_replaces_remembered_selection", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 27); Invoke(old, "ApplyProfile", 1); var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Assert(Flags(p)[9] && Flags(p)[11] && Flags(p)[12] && Flags(p)[13] && !Flags(p)[27], "profile selection not persisted");
+        });
+        Test("restoring_is_one_time_and_later_off_stays_off", () =>
+        {
+            var old = Plugin(); Invoke(old, "Act", 9); var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Invoke(p, "Act", 9); Step(p, 2, false); Assert(!Flags(p)[9] && !Startup(p)[9].Value, "restore repeated after manual off");
+        });
+        File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test-results.json"), JsonSerializer.Serialize(new {gameDllAvailable = true, gameApiCheckedSeparately = true, realUnity = false, realHarmony = false, results}, new JsonSerializerOptions {WriteIndented = true}));
+        try { Directory.Delete(root, true); } catch { }
+        Console.WriteLine("RESULT " + (results.Count - failed) + "/" + results.Count + " passed; fake game/Unity/Harmony behavioral harness.");
+        Environment.ExitCode = failed == 0 ? 0 : 1;
+    }
+}

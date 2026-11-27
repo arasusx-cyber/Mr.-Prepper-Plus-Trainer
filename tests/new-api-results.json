@@ -1,0 +1,210 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "mvid": "34fcce15-e589-49bb-abf6-2094ff81c72b",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "ItemsManager",
+      "member": "RemoveItem",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "InterfaceItem",
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "GetItemsFromEquipment",
+      "kind": "method",
+      "result": "InterfaceItem[]",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "SetInventoryDirty",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "UpdateMyCash",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "playerItem",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Quantity",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Info",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "Name",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.EventSystem",
+      "member": "IsPointerOverGameObject",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButtonDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButtonDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButtonUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButtonUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButton",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButton",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "get_mouseScrollDelta",
+      "kind": "method",
+      "result": "UnityEngine.Vector2",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "get_mouseScrollDelta",
+      "kind": "method",
+      "result": "UnityEngine.Vector2",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "get_anyKeyDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetAxis",
+      "kind": "method",
+      "result": "System.Single",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetAxisRaw",
+      "kind": "method",
+      "result": "System.Single",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKey",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKeyDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKeyUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    }
+  ]
+}

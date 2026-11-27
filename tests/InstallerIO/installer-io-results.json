@@ -1,0 +1,23 @@
+{
+  "runtime": "8.0.33",
+  "os": "Unix 6.18.57.0",
+  "powerShellExecuted": false,
+  "results": [
+    {
+      "name": "empty_backup_string_is_rejected_without_replacing_target",
+      "passed": true
+    },
+    {
+      "name": "real_backup_path_preserves_old_bytes_and_installs_new_bytes_with_spaces_and_unicode",
+      "passed": true
+    },
+    {
+      "name": "first_install_move_creates_the_plugin",
+      "passed": true
+    },
+    {
+      "name": "missing_source_does_not_damage_the_active_plugin",
+      "passed": true
+    }
+  ]
+}

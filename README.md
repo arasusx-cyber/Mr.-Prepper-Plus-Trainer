@@ -6,12 +6,20 @@ Trainer z menu **PL / EN** do Mr. Prepper: wygodniejsze budowanie, crafting, zar
 
 | Paczka | Co zawiera |
 | --- | --- |
-| **[MrPrepperPlus 0.6.1 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.1_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
+| **[MrPrepperPlus 0.6.2 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.2_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
 | **[Mr Prepper Cooler 0.1.0 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperCooler_0.1.0.zip)** | Osobny dodatek: 30 FPS, oszczędzanie w tle i opcjonalne lżejsze efekty. |
 
 Wymagany jest **BepInEx 5** w instalacji gry. Paczki zawierają gotowe DLL; kompilowanie nie jest potrzebne. Biblioteki i pliki gry nie są dołączone.
 
-## Nowości 0.6.1
+## Nowości 0.6.2
+
+**Zapamiętywanie wybranych opcji** — domyślnie włączone w Ustawieniach. Przełączniki, turbo i ochrona parametrów wracają po ponownym uruchomieniu i zakończeniu wczytywania zapisu. Wartości mnożników, pojemności i wyglądu menu również pozostają zapisane.
+
+**F12** wyłącza opcje i zapisuje stan wyłączony, również gdy oczekiwały na przywrócenie. Zwykłe zamknięcie gry zachowuje wcześniejszy wybór. Jednorazowe dodawanie/usuwanie przedmiotów, uzupełnianie stosów i chwilowa pauza nie są automatycznie powtarzane.
+
+Poprzednia paczka [0.6.1](downloads/MrPrepperPlus_0.6.1_PL_EN.zip) pozostaje dostępna.
+
+## Funkcje z 0.6.1
 
 - **Usuwanie z plecaka:** wybór konkretnego stosu, usunięcie 1, 10, własnej ilości lub całego zaznaczonego stosu. Opcja jest w zakładce **Przedmioty**.
 - **Blokada kliknięć przez menu:** domyślnie włączony checkbox w **Ustawieniach**. Obejmuje też przewijanie i zwolnienie przycisku po przeciągnięciu kursora poza okno.
@@ -27,12 +35,12 @@ Wymagany jest **BepInEx 5** w instalacji gry. Paczki zawierają gotowe DLL; komp
 - Opcje żywności, generatorów, samochodu i kontroli agenta.
 - Zmiana rozmiaru i wyglądu okna, język PL/EN, własne skróty, profile, kopie zapisów i diagnostyka.
 
-Powiększanie limitów stosów pozostaje eksperymentalne. Wszystkie cheaty zaczynają wyłączone. Pełne działanie i ograniczenia opisuje [instrukcja PL](README_PL.md); dostępna jest też [instrukcja EN](README_EN.md).
+Powiększanie limitów stosów pozostaje eksperymentalne. Przy pierwszej instalacji cheaty są wyłączone; kolejne uruchomienia przywracają zapamiętany wybór, jeśli pamięć opcji jest włączona. Pełne działanie i ograniczenia opisuje [instrukcja PL](README_PL.md); dostępna jest też [instrukcja EN](README_EN.md).
 
 ## Instalacja
 
 1. Zamknij grę.
-2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.1` obok EXE gry.
+2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.2` obok EXE gry.
 3. Uruchom `INSTALUJ.cmd` w wypakowanym folderze.
 4. Uruchom grę i wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 
@@ -60,7 +68,7 @@ Gotowe paczki oparto na konkretnej bibliotece `Assembly-CSharp.dll`, sprawdzanej
 SHA-256: 6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15
 ```
 
-Przeszły kompilacja na bibliotekach Mono/Unity gry, **76 testów zachowania trainera**, **17 testów Coolera** i **48 nowych kontroli interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
+Przeszły kompilacja na bibliotekach Mono/Unity gry, **87 testów zachowania trainera**, **17 testów Coolera** i **49 kontroli nowych interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
 
 ## Źródła
 

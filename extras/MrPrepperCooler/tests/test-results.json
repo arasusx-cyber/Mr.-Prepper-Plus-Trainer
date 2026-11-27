@@ -1,0 +1,74 @@
+{
+  "realUnity": false,
+  "realHarmony": false,
+  "results": [
+    {
+      "name": "refresh_divisors_preserve_real_30_fps_when_possible",
+      "passed": true
+    },
+    {
+      "name": "unsupported_refresh_uses_software_cap_instead_of_ignoring_target",
+      "passed": true
+    },
+    {
+      "name": "default_caps_30_and_leaves_image_settings_unchanged",
+      "passed": true
+    },
+    {
+      "name": "144_hz_has_vsync_disabled_and_software_30_cap",
+      "passed": true
+    },
+    {
+      "name": "game_fps_overrides_are_corrected_by_late_update",
+      "passed": true
+    },
+    {
+      "name": "background_pause_and_low_fps_then_focus_restore",
+      "passed": true
+    },
+    {
+      "name": "background_pause_is_optional",
+      "passed": true
+    },
+    {
+      "name": "f6_disables_and_restores_original_settings",
+      "passed": true
+    },
+    {
+      "name": "ctrl_f6_cycles_quality_without_toggling_enabled",
+      "passed": true
+    },
+    {
+      "name": "laptop_profile_disables_expensive_effects_and_caps_shadows",
+      "passed": true
+    },
+    {
+      "name": "quiet_profile_then_limit_only_restores_effect_properties",
+      "passed": true
+    },
+    {
+      "name": "profiles_do_not_increase_already_lower_quality",
+      "passed": true
+    },
+    {
+      "name": "scene_replacement_restores_old_effects_and_applies_new",
+      "passed": true
+    },
+    {
+      "name": "native_quality_change_becomes_new_restore_baseline",
+      "passed": true
+    },
+    {
+      "name": "external_change_is_preserved_if_disabled_before_reapply",
+      "passed": true
+    },
+    {
+      "name": "component_disable_restores_own_overrides",
+      "passed": true
+    },
+    {
+      "name": "invalid_config_is_clamped",
+      "passed": true
+    }
+  ]
+}

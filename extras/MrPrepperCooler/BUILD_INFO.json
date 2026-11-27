@@ -1,0 +1,9 @@
+{
+  "plugin": "MrPrepperCooler_0.1.0",
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "plugin_sha256": "217875f8868c1fb7e2f84d7d55b22296212f3423a39cd30e62f8132b8d467713",
+  "native_reference_compilation": "passed; C# 5, supplied Mono and Unity, BepInEx 5 and Harmony; no errors or warnings",
+  "behavioral_fixture_tests_passed": 17,
+  "live_windows_unity_test": false,
+  "prepared_utc": "2026-11-27T01:43:38.651347+00:00"
+}
