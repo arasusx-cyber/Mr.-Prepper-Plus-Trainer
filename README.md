@@ -6,12 +6,21 @@ Trainer z menu **PL / EN** do Mr. Prepper: wygodniejsze budowanie, crafting, zar
 
 | Paczka | Co zawiera |
 | --- | --- |
-| **[MrPrepperPlus 0.6.2 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.2_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
+| **[MrPrepperPlus 0.6.3 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.3_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
 | **[Mr Prepper Cooler 0.1.0 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperCooler_0.1.0.zip)** | Osobny dodatek: 30 FPS, oszczędzanie w tle i opcjonalne lżejsze efekty. |
 
 Wymagany jest **BepInEx 5** w instalacji gry. Paczki zawierają gotowe DLL; kompilowanie nie jest potrzebne. Biblioteki i pliki gry nie są dołączone.
 
-## Nowości 0.6.2
+## Nowości 0.6.3
+
+- **Zasilanie bez generatorów** — osobna opcja w zakładce Trainer. Zapewnia prąd odbiornikom bez fizycznych źródeł energii, zachowuje ręcznie wyłączone urządzenia i przy wyłączeniu przywraca fizyczne obliczenia sieci.
+- **Delete w plecaku** — w widoku usuwania zaznacz konkretny stos i naciśnij Delete, trzymając kursor nad oknem trainera. Pola tekstowe, inne widoki i przypisywanie skrótu są wyłączone z tej obsługi. Kopie przed zmianami nadal obowiązują.
+- **Generatory bez zużycia** — sam ubytek paliwa blokowany jest wewnątrz natywnych procedur, bez zerowania stałych zużycia. Tankowanie i callbacki urządzeń zachowują normalną obsługę.
+- Ochrona przed NaN/Infinity w obciążeniu generatora. Nie jest to potwierdzenie przyczyny zgłoszonego crasha przy stawianiu generatora; potrzebne są logi, jeśli problem się powtórzy.
+
+Poprzednia paczka [0.6.2](downloads/MrPrepperPlus_0.6.2_PL_EN.zip) pozostaje dostępna.
+
+## Pamięć opcji z 0.6.2
 
 **Zapamiętywanie wybranych opcji** — domyślnie włączone w Ustawieniach. Przełączniki, turbo i ochrona parametrów wracają po ponownym uruchomieniu i zakończeniu wczytywania zapisu. Wartości mnożników, pojemności i wyglądu menu również pozostają zapisane.
 
@@ -40,7 +49,7 @@ Powiększanie limitów stosów pozostaje eksperymentalne. Przy pierwszej instala
 ## Instalacja
 
 1. Zamknij grę.
-2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.2` obok EXE gry.
+2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.3` obok EXE gry.
 3. Uruchom `INSTALUJ.cmd` w wypakowanym folderze.
 4. Uruchom grę i wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 
@@ -68,7 +77,7 @@ Gotowe paczki oparto na konkretnej bibliotece `Assembly-CSharp.dll`, sprawdzanej
 SHA-256: 6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15
 ```
 
-Przeszły kompilacja na bibliotekach Mono/Unity gry, **87 testów zachowania trainera**, **17 testów Coolera** i **49 kontroli nowych interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
+Przeszły kompilacja na bibliotekach Mono/Unity gry, **100 testów zachowania trainera**, **17 testów Coolera** i **64 kontrole nowych interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
 
 ## Źródła
 

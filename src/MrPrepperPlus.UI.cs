@@ -180,9 +180,9 @@ public partial class MrPrepperPlus
     {
         trainerScroll = GUILayout.BeginScrollView(trainerScroll, GUILayout.Height(height));
         GUILayout.Label(L("Omdlenia, noc i natychmiastowe prace", "Fainting, night and instant jobs"));
-        for (int i = 27; i < FeatureCount; i++) DrawCheatRow(i);
+        for (int i = 27; i <= 30; i++) DrawCheatRow(i);
         GUILayout.Space(8);
-        for (int i = 8; i <= 25; i++) DrawCheatRow(i);
+        for (int i = 8; i <= 25; i++) { if (i == 18) DrawCheatRow(31); DrawCheatRow(i); }
         SliderInt(capacity, L("Pojemność plecaka", "Inventory capacity"), 100, 10000);
         SliderFloat(moveMultiplier, L("Mnożnik chodzenia", "Movement multiplier"), 1, 5);
         if (experimentalStacks.Value) SliderInt(stackLimit, L("Eksperymentalny limit stosu", "Experimental stack limit"), 100, 999);

@@ -1,8 +1,17 @@
-# MrPrepperPlus 0.6.2 — gotowa DLL + źródła PL/EN
+# MrPrepperPlus 0.6.3 — gotowa DLL + źródła PL/EN
 
 Aktualizacja przygotowana na podstawie przesłanego `Managed(1).rar`. Pakiet zawiera skompilowany plugin, źródła, instalator i wyniki sprawdzeń. Biblioteki gry nie są dołączone.
 
-## Nowości 0.6.2 — pamięć wybranych opcji
+## Nowości 0.6.3 — prąd i klawisz Delete
+
+- **Trainer → Zasilanie bez generatorów**: zasila odbiorniki bez stawiania fizycznego generatora, również przy braku zasilania sieciowego. Ręcznie wyłączone urządzenia pozostają wyłączone. Istniejące generatory nie tracą paliwa wskutek zwykłego zużycia, gdy opcja jest aktywna. Wyłączenie przywraca obliczenia fizycznej sieci. Opcja korzysta z pamięci wybranych przełączników i F12.
+- **Przedmioty → Usuwanie z plecaka → zaznacz stos → Delete**: usuwa cały zaznaczony stos. Kursor musi być nad oknem trainera. Podczas pisania w wyszukiwarce/polu ilości, w innym widoku lub podczas przypisywania skrótu Delete nie usuwa przedmiotów. Działa z włączoną lub wyłączoną blokadą kliknięć. Kopia przed zmianami, jeśli włączona, obejmuje tę operację.
+- **Generatory bez zużycia** zachowują natywne współczynniki paliwa. Zamiast zerowania parametrów blokowany jest sam ubytek podczas natywnych procedur zużycia i pomijania czasu. Tankowanie oraz pozostałe callbacki urządzenia zachowują zwykłą obsługę.
+- Dodano ochronę przed NaN/Infinity w obciążeniu generatora. Gra wylicza obciążenie z dzieleniem przez produkcję energii; przy zerowej produkcji wynik może nie być skończony. Raport diagnostyki zapisuje liczbę przechwyconych wartości.
+
+Awarii przy stawianiu generatora nie odtworzono na tym komputerze. Nie jest potwierdzone, że powyższe zmiany usuwają jej przyczynę. Jeżeli problem wróci, zachowaj logi po awarii: `BepInEx\LogOutput.log` oraz log Unity `Player.log` lub `output_log.txt` z folderu gry w `AppData\LocalLow\Rejected Games\MrPrepper`. Do próby samego zasilania nie trzeba stawiać generatorów. Na czas sprawdzania awarii można osobno wyłączyć INSTANT budowanie.
+
+## Pamięć opcji z 0.6.2
 
 W Ustawieniach jest domyślnie włączone **„Zapamiętuj włączone opcje i przywracaj po wczytaniu zapisu”**. Zmiana przełącznika zapisuje wybór. Następne uruchomienie przywraca go po zakończeniu natywnego wczytywania gry, razem z zapisanymi wartościami mnożników i pojemności. Zapamiętywane są również turbo i ochrona parametrów.
 
@@ -24,7 +33,7 @@ Usunięcie działa od razu. Cofnij je przez wczytanie wcześniejszego zapisu. Ko
 ## Instalacja
 
 1. Zamknij Mr. Prepper. Pozostaw zainstalowany BepInEx 5.
-2. Wypakuj folder `MrPrepperPlus_0.6.2` do katalogu z `MrPrepper.exe`.
+2. Wypakuj folder `MrPrepperPlus_0.6.3` do katalogu z `MrPrepper.exe`.
 3. Uruchom `INSTALUJ.cmd`. Instaluje gotową DLL; kompilator nie jest potrzebny.
 4. Wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 5. Usuwanie jest w zakładce **Przedmioty**, a blokada kliknięć w **Ustawieniach**.
@@ -91,7 +100,7 @@ Po zmianie biblioteki gry te opcje zgłoszą brak zgodnej rewizji. Instalacja go
 
 W Diagnostyce **GOTOWE** oznacza znaleziony mechanizm, **UŻYTO** — wykonanie kodu opcji, a **CZĘŚCIOWO** — dostępność części składowych. Nie są to certyfikaty pełnej zgodności rozgrywki. Raport zapisuje się do `BepInEx\MrPrepperPlusDiagnostics`.
 
-Sprawdzenia: **87 testów zachowania**, **24 kontrole nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
+Sprawdzenia: **100 testów zachowania**, **39 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
 
 ## Kompilacja źródeł i skróty
 

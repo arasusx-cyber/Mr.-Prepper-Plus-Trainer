@@ -47,7 +47,7 @@ class Program
         CraftingManager.main = new CraftingManager(); CraftingManager.craftingInProgress = false; CraftingManager.currentOrder = new CraftingManager.Order();
         SleepManager.main = new SleepManager(); BuffsManager.main = new BuffsManager(); SaveingManager.main = new SaveingManager {path = Path.Combine(root, "game-saves")};
         ItemsInfo.main = new ItemsInfo(); ItemsInfo.main.itemsDictionary["wood"] = new ItemInfo();
-        ItemsManager.main = new ItemsManager();
+        ItemsManager.main = new ItemsManager(); PowerManager.main = new PowerManager(); GUI.focusedControlName = ""; Set(null, "fuelUseScopes", null);
         BepInEx.Paths.BepInExRootPath = Path.Combine(root, "BepInEx");
         return p;
     }
@@ -637,6 +637,84 @@ class Program
         {
             var old = Plugin(); Invoke(old, "Act", 9); var p = Restart(old); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
             Invoke(p, "Act", 9); Step(p, 2, false); Assert(!Flags(p)[9] && !Startup(p)[9].Value, "restore repeated after manual off");
+        });
+        Test("generatorless_power_supplies_receivers_without_source_objects", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var a = new PowerReceiver(); var b = new PowerReceiver(); PowerManager.main.powerReceivers.AddRange(new[] {a,b});
+            Invoke(p, "Act", 31); Assert(PowerManager.main.powerSources.Count == 0 && PowerManager.main.powerOn && a.hasPower && b.hasPower, "virtual supply missing");
+            Assert(!(bool)Invoke(null, "GeneratorlessPowerPre", PowerManager.main), "native no-source calculation was not bypassed");
+        });
+        Test("generatorless_power_preserves_individual_off_toggles", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var receiver = new PowerReceiver {powerToggleOn = false, on = false}; PowerManager.main.powerReceivers.Add(receiver); Invoke(p, "Act", 31);
+            Assert(receiver.hasPower && !receiver.powerToggleOn && !receiver.on, "device manually switched off was forced on");
+            Step(p, 1, false); Assert(receiver.turns == 1, "unchanged device callbacks repeated");
+        });
+        Test("generatorless_power_handles_reentry_and_new_receivers_via_snapshot", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var a = new PowerReceiver(); var b = new PowerReceiver(); PowerManager.main.powerReceivers.Add(a);
+            a.callback = () => { PowerManager.main.powerReceivers.Add(b); Assert(!(bool)Invoke(null, "GeneratorlessPowerPre", PowerManager.main), "reentry not guarded"); };
+            Invoke(p, "Act", 31); Step(p, 1, false); Assert(a.hasPower && b.hasPower && a.turns == 1, "new receiver skipped or callback loop");
+        });
+        Test("disabling_virtual_power_recalculates_the_physical_grid", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var r = new PowerReceiver(); PowerManager.main.powerReceivers.Add(r); Invoke(p, "Act", 31); Invoke(p, "Act", 31);
+            Assert(!PowerManager.main.powerOn && !r.hasPower && PowerManager.main.nativeUpdates == 1, "native outage not restored");
+            Assert((bool)Invoke(null, "GeneratorlessPowerPre", PowerManager.main), "native calculation still blocked");
+        });
+        Test("panic_turns_off_virtual_power_and_it_is_remembered_normally", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); PowerManager.main.powerReceivers.Add(new PowerReceiver()); Invoke(p, "Act", 31);
+            Assert(Startup(p)[31].Value, "new option not persisted"); Invoke(p, "DisableAll"); Assert(!PowerManager.main.powerOn && !Startup(p)[31].Value, "panic did not disable virtual power");
+        });
+        Test("fuel_freeze_preserves_rates_and_only_scoped_decrements", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[18] = true; var source = new PowerSource(); object[] scope = {source, null}; Invoke(null, "FuelUsePre", scope);
+            object[] reduction = {source, 49f}; Invoke(null, "PreserveGeneratorFuelPre", reduction); Assert((float)reduction[1] == 50, "fuel decrease allowed");
+            object[] recharge = {source, 70f}; Invoke(null, "PreserveGeneratorFuelPre", recharge); Assert((float)recharge[1] == 70, "recharge blocked");
+            Invoke(null, "FuelUseFinal", null, scope[1]); object[] explicitChange = {source, 10f}; Invoke(null, "PreserveGeneratorFuelPre", explicitChange);
+            Assert((float)explicitChange[1] == 10 && source.fuelUsePerDay == 24 && source.fuelUsePerSec == .5f, "native rates or manual change altered");
+        });
+        Test("fuel_scope_is_instance_specific_and_cleans_up_on_exception", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[18] = true; var a = new PowerSource(); var b = new PowerSource(); object[] scope = {a,null}; Invoke(null, "FuelUsePre", scope);
+            object[] different = {b,10f}; Invoke(null, "PreserveGeneratorFuelPre", different); Assert((float)different[1] == 10, "unrelated source changed");
+            var error = new Exception("native failure"); Assert(Object.ReferenceEquals(Invoke(null, "FuelUseFinal", error, scope[1]), error), "native exception hidden");
+            object[] after = {a,10f}; Invoke(null, "PreserveGeneratorFuelPre", after); Assert((float)after[1] == 10, "scope leaked");
+        });
+        Test("virtual_supply_also_prevents_existing_generator_consumption", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Flags(p)[31] = true; var source = new PowerSource(); object[] scope = {source,null}; Invoke(null, "FuelUsePre", scope);
+            object[] decrease = {source,float.NaN}; Invoke(null, "PreserveGeneratorFuelPre", decrease); Assert((float)decrease[1] == 50, "nonfinite fuel value entered generator"); Invoke(null, "FuelUseFinal", null, scope[1]);
+        });
+        Test("invalid_generator_loads_are_sanitized_without_changing_valid_loads", () =>
+        {
+            var p = Plugin(); foreach (float n in new[] {float.NaN,float.PositiveInfinity,float.NegativeInfinity}) { object[] a = {n}; Invoke(null, "FinitePowerLoadPre", a); Assert((float)a[0] == 0, "nonfinite load survived"); }
+            object[] valid = {53f}; Invoke(null, "FinitePowerLoadPre", valid); Assert((float)valid[0] == 53, "valid load changed");
+        });
+        Test("new_power_hooks_require_inspected_binary_and_match_fixture", () =>
+        {
+            var p = Plugin(); ((bool[])Read(p, "available"))[18] = ((bool[])Read(p, "available"))[31] = false; Invoke(p, "InstallPowerPatches"); Assert(!((bool[])Read(p, "available"))[18] && !((bool[])Read(p, "available"))[31], "unknown game patched");
+            Set(p, "knownGame", true); Invoke(p, "InstallPowerPatches"); Assert(((bool[])Read(p, "available"))[18] && ((bool[])Read(p, "available"))[31], "power hook contracts failed");
+        });
+        Test("delete_key_removes_selected_stack_only_in_backpack_view", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Set(p, "open", true); Set(p, "itemsView", 1); var first = new InterfaceItem {Quantity = 20}; var selected = new InterfaceItem {Quantity = 5};
+            ItemsManager.main.inventoryItems = new[] {first,selected}; Set(p, "selectedBackpackItem", selected); Input.mousePosition = new Vector3 {x = 100,y = Screen.height - 100}; Input.down.Add(KeyCode.Delete);
+            Assert((bool)Invoke(p, "HandleBackpackDeleteKey") && selected.Quantity == 0 && first.Quantity == 20, "Delete did not remove the selected stack");
+        });
+        Test("delete_key_ignores_text_entry_other_views_and_pointer_outside", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Set(p, "open", true); Set(p, "itemsView", 1); var item = new InterfaceItem {Quantity = 5}; ItemsManager.main.inventoryItems = new[] {item}; Set(p, "selectedBackpackItem", item);
+            Input.down.Add(KeyCode.Delete); Input.mousePosition = new Vector3 {x = 100,y = Screen.height - 100};
+            foreach (string focus in new[] {"MrPrepperPlus.BackpackSearch","MrPrepperPlus.BackpackAmount"}) { GUI.focusedControlName = focus; Assert(!(bool)Invoke(p, "HandleBackpackDeleteKey"), "Delete removed while typing"); }
+            GUI.focusedControlName = ""; Set(p, "itemsView", 0); Assert(!(bool)Invoke(p, "HandleBackpackDeleteKey"), "wrong view accepted"); Set(p, "itemsView", 1); Input.mousePosition = new Vector3(); Assert(!(bool)Invoke(p, "HandleBackpackDeleteKey") && item.Quantity == 5, "outside pointer accepted");
+        });
+        Test("backpack_delete_is_independent_of_click_guard_setting", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); Set(p, "open", true); Set(p, "itemsView", 1); Config<bool>(p, "blockClicksThroughWindow").Value = false;
+            var item = new InterfaceItem {Quantity = 5}; ItemsManager.main.inventoryItems = new[] {item}; Set(p, "selectedBackpackItem", item); Input.mousePosition = new Vector3 {x = 100,y = Screen.height - 100}; Input.down.Add(KeyCode.Delete);
+            Assert((bool)Invoke(p, "HandleBackpackDeleteKey") && item.Quantity == 0, "click guard setting disabled Delete");
         });
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test-results.json"), JsonSerializer.Serialize(new {gameDllAvailable = true, gameApiCheckedSeparately = true, realUnity = false, realHarmony = false, results}, new JsonSerializerOptions {WriteIndented = true}));
         try { Directory.Delete(root, true); } catch { }

@@ -14,9 +14,9 @@ using Object = System.Object;
 [BepInPlugin("local.mrprepper.plus", "Mr Prepper Plus", Version)]
 public partial class MrPrepperPlus : BaseUnityPlugin
 {
-    public const string Version = "0.6.2";
+    public const string Version = "0.6.3";
     const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-    const int FeatureCount = 31;
+    const int FeatureCount = 32;
     static MrPrepperPlus self;
     Assembly game;
     Harmony harmony;
@@ -31,9 +31,9 @@ public partial class MrPrepperPlus : BaseUnityPlugin
     readonly float[] lastApplied = new float[FeatureCount];
     readonly Dictionary<int, List<Change>> changes = new Dictionary<int, List<Change>>();
     readonly List<Part> parts = new List<Part>();
-    readonly string[] ids = {"Menu", "Turbo", "SpeedPlus", "SpeedMinus", "Normal", "Protect", "Give", "Pauza", "Health", "Stamina", "Preparedness", "Capacity", "Build", "Craft", "FreeCraft", "Movement", "Stacks", "Spoil", "Power", "CarHealth", "CarBoost", "CarFuel", "CarVisual", "CleanInspection", "ZeroSuspicion", "StackLimit", "DisableAll", "NoFaint", "NoForcedSleep", "InstantBuild", "InstantCraft"};
-    readonly string[] namesPL = {"Menu", "Turbo", "Szybciej", "Wolniej", "Normalna szybkość", "Ochrona parametrów", "Dodaj przedmiot", "Pauza", "Sytość / zdrowie", "Stamina", "Przygotowanie", "Pojemność plecaka", "Szybkie budowanie (1 min)", "Szybki crafting (1 min/szt.)", "Crafting bez zużycia (test)", "Szybkość chodzenia", "Uzupełnij zwykłe stosy", "Brak psucia żywności", "Generatory bez zużycia", "Wytrzymałość auta", "Doładowanie auta bez zużycia", "Paliwo auta", "Brak uszkodzeń wizualnych", "Czysty raport kontroli", "Zerowa podejrzliwość", "Limit stosów (eksperyment)", "Wyłącz wszystkie opcje", "Bez omdleń", "Bez nocnego przymusu snu", "INSTANT: budowanie / naprawy", "INSTANT: crafting / gotowanie / rozbiórka"};
-    readonly string[] namesEN = {"Menu", "Turbo", "Faster", "Slower", "Normal speed", "Protect status points", "Give item", "Pause", "Satiety / health", "Stamina", "Preparedness", "Inventory capacity", "Fast building (1 min)", "Fast crafting (1 min/item)", "Free crafting (test)", "Movement speed", "Fill normal stacks", "No food expiry", "Generators: no fuel use", "Car durability", "Car boost: no consumption", "Car fuel", "No visual car damage", "Clean inspection report", "Zero suspicion", "Stack limit (experimental)", "Disable all options", "No fainting", "No forced night sleep", "INSTANT: building / repairs", "INSTANT: crafting / cooking / dismantling"};
+    readonly string[] ids = {"Menu", "Turbo", "SpeedPlus", "SpeedMinus", "Normal", "Protect", "Give", "Pauza", "Health", "Stamina", "Preparedness", "Capacity", "Build", "Craft", "FreeCraft", "Movement", "Stacks", "Spoil", "Power", "CarHealth", "CarBoost", "CarFuel", "CarVisual", "CleanInspection", "ZeroSuspicion", "StackLimit", "DisableAll", "NoFaint", "NoForcedSleep", "InstantBuild", "InstantCraft", "PowerWithoutGenerators"};
+    readonly string[] namesPL = {"Menu", "Turbo", "Szybciej", "Wolniej", "Normalna szybkość", "Ochrona parametrów", "Dodaj przedmiot", "Pauza", "Sytość / zdrowie", "Stamina", "Przygotowanie", "Pojemność plecaka", "Szybkie budowanie (1 min)", "Szybki crafting (1 min/szt.)", "Crafting bez zużycia (test)", "Szybkość chodzenia", "Uzupełnij zwykłe stosy", "Brak psucia żywności", "Generatory bez zużycia", "Wytrzymałość auta", "Doładowanie auta bez zużycia", "Paliwo auta", "Brak uszkodzeń wizualnych", "Czysty raport kontroli", "Zerowa podejrzliwość", "Limit stosów (eksperyment)", "Wyłącz wszystkie opcje", "Bez omdleń", "Bez nocnego przymusu snu", "INSTANT: budowanie / naprawy", "INSTANT: crafting / gotowanie / rozbiórka", "Zasilanie bez generatorów"};
+    readonly string[] namesEN = {"Menu", "Turbo", "Faster", "Slower", "Normal speed", "Protect status points", "Give item", "Pause", "Satiety / health", "Stamina", "Preparedness", "Inventory capacity", "Fast building (1 min)", "Fast crafting (1 min/item)", "Free crafting (test)", "Movement speed", "Fill normal stacks", "No food expiry", "Generators: no fuel use", "Car durability", "Car boost: no consumption", "Car fuel", "No visual car damage", "Clean inspection report", "Zero suspicion", "Stack limit (experimental)", "Disable all options", "No fainting", "No forced night sleep", "INSTANT: building / repairs", "INSTANT: crafting / cooking / dismantling", "Power without generators"};
     bool open, turbo, paused, protect, ownsTime;
     object protectedObject;
     readonly List<object> protectionTargets = new List<object>();
@@ -56,6 +56,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         harmony = new Harmony("local.mrprepper.plus.v3");
         InstallPatches();
         InstallAdvancedPatches();
+        InstallPowerPatches();
         InstallInputPatches();
         message = L("Wczytaj zapis i odśwież listę przedmiotów. F12 wyłącza wszystkie opcje.", "Load a save and refresh items. F12 disables all options.");
         Logger.LogInfo("Mr Prepper Plus " + Version + "; F7 menu, F12 disable all. Game hooks still require in-game verification.");
@@ -64,7 +65,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
     void InitSettings()
     {
         Config.SaveOnConfigSet = false;
-        KeyCode[] defaults = {KeyCode.F7, KeyCode.Keypad8, KeyCode.KeypadPlus, KeyCode.KeypadMinus, KeyCode.F9, KeyCode.F10, KeyCode.None, KeyCode.Keypad0, KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad9, KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad8, KeyCode.Keypad9, KeyCode.Keypad0, KeyCode.F12, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None};
+        KeyCode[] defaults = {KeyCode.F7, KeyCode.Keypad8, KeyCode.KeypadPlus, KeyCode.KeypadMinus, KeyCode.F9, KeyCode.F10, KeyCode.None, KeyCode.Keypad0, KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad9, KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5, KeyCode.Keypad6, KeyCode.Keypad7, KeyCode.Keypad8, KeyCode.Keypad9, KeyCode.Keypad0, KeyCode.F12, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None};
         keys = new ConfigEntry<KeyCode>[FeatureCount];
         ctrl = new ConfigEntry<bool>[FeatureCount];
         for (int i = 0; i < FeatureCount; i++)
@@ -332,7 +333,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
     void ToggleCheat(int i)
     {
         if (i == 16) { QueueInventoryAction(FillStacksOnce); return; }
-        if (cheatEnabled[i]) { cheatEnabled[i] = false; RestoreFields(i); if (i == 28) RestoreNightController(); if (i == 30) UpdateCraftSessions(); }
+        if (cheatEnabled[i]) { cheatEnabled[i] = false; RestoreFields(i); if (i == 28) RestoreNightController(); if (i == 30) UpdateCraftSessions(); if (i == 31) RestorePowerGrid(); }
         else
         {
             if (!available[i]) throw new InvalidOperationException(L("Brak zgodnej funkcji: ", "No compatible feature: ") + Name(i));
@@ -342,7 +343,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         }
         message = Name(i) + (cheatEnabled[i] ? ": ON" : ": OFF");
     }
-    static bool IsPeriodic(int i) { return i == 8 || i == 9 || i == 10 || i == 11 || i == 15 || i == 18 || i == 19 || i == 20 || i == 24 || i == 28; }
+    static bool IsPeriodic(int i) { return i == 8 || i == 9 || i == 10 || i == 11 || i == 15 || i == 31 || i == 19 || i == 20 || i == 24 || i == 28; }
     void TickCheat(int i)
     {
         switch (i)
@@ -357,14 +358,8 @@ public partial class MrPrepperPlus : BaseUnityPlugin
                 foreach (string name in new string[] {"fWalkingSpeed", "fRunningSpeed"})
                     ChangeField(i, player, name, Convert.ToSingle(Original(i, player, name)) * multiplier);
                 break;
-            case 18:
-                IEnumerable sources = Read(Instance("PowerManager"), "powerSources") as IEnumerable;
-                if (sources == null) throw new InvalidOperationException("Missing power sources");
-                bool found = false;
-                foreach (object source in sources) if (Live(source) && Convert.ToBoolean(Read(source, "needsFuel")))
-                { ChangeField(i, source, "fuelUsePerDay", 0f); ChangeField(i, source, "fuelUsePerSec", 0f); found = true; }
-                if (!found) throw new InvalidOperationException(L("Brak aktywnego generatora na paliwo.", "No active fuel-powered generator."));
-                break;
+            case 18: return; // Consumption hooks preserve native generator rates.
+            case 31: SupplyWithoutGenerators(Instance("PowerManager")); break;
             case 19: ChangeField(i, Instance("Cars.AutonomusCarController"), "goodMode", true); break;
             case 20: ChangeField(i, Instance("Cars.AutonomusCarController"), "boostUsage", 0f); break;
             case 24: Call(Instance("AgentInvestigating"), "set_Suspiciousness", new Type[] {typeof(int)}, 0); break;
@@ -401,6 +396,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         PollPointerCapture();
         // Handle emergency disable before a completed backup can resume an item action.
         if (keys[26].Value != KeyCode.None && CtrlDown() == ctrl[26].Value && Input.GetKeyDown(keys[26].Value)) { Act(26); return; }
+        if (HandleBackpackDeleteKey()) return;
         RestoreEnabledOptions();
         PollBackup();
         TickGive();
@@ -415,6 +411,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
                 try { TickCheat(i); } catch (Exception e) { Fail(i, e); }
             // Retry failed restoration even after an option has been disabled.
             for (int i = 8; i < FeatureCount; i++) if (!cheatEnabled[i]) RestoreFields(i);
+            if (!On(31) && powerManagersTouched.Count > 0) try { RestorePowerGrid(); } catch (Exception e) { Fail(31, e); }
         }
         if (CaptureEnabledOptions()) SettingsChanged();
         if (configDirty && Time.realtimeSinceStartup >= saveConfigAt) SaveSettings();
@@ -433,6 +430,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         for (int i = 8; i < FeatureCount; i++) { cheatEnabled[i] = false; RestoreFields(i); }
         try { RestoreNightController(); } catch (Exception e) { Fail(28, e); }
         UpdateCraftSessions();
+        try { RestorePowerGrid(); } catch (Exception e) { Fail(31, e); }
         try { DisableProtection(); } catch (Exception e) { Fail(5, e); }
         try { RestoreTime(); }
         catch (Exception e)

@@ -351,6 +351,58 @@
     {
       "name": "restoring_is_one_time_and_later_off_stays_off",
       "passed": true
+    },
+    {
+      "name": "generatorless_power_supplies_receivers_without_source_objects",
+      "passed": true
+    },
+    {
+      "name": "generatorless_power_preserves_individual_off_toggles",
+      "passed": true
+    },
+    {
+      "name": "generatorless_power_handles_reentry_and_new_receivers_via_snapshot",
+      "passed": true
+    },
+    {
+      "name": "disabling_virtual_power_recalculates_the_physical_grid",
+      "passed": true
+    },
+    {
+      "name": "panic_turns_off_virtual_power_and_it_is_remembered_normally",
+      "passed": true
+    },
+    {
+      "name": "fuel_freeze_preserves_rates_and_only_scoped_decrements",
+      "passed": true
+    },
+    {
+      "name": "fuel_scope_is_instance_specific_and_cleans_up_on_exception",
+      "passed": true
+    },
+    {
+      "name": "virtual_supply_also_prevents_existing_generator_consumption",
+      "passed": true
+    },
+    {
+      "name": "invalid_generator_loads_are_sanitized_without_changing_valid_loads",
+      "passed": true
+    },
+    {
+      "name": "new_power_hooks_require_inspected_binary_and_match_fixture",
+      "passed": true
+    },
+    {
+      "name": "delete_key_removes_selected_stack_only_in_backpack_view",
+      "passed": true
+    },
+    {
+      "name": "delete_key_ignores_text_entry_other_views_and_pointer_outside",
+      "passed": true
+    },
+    {
+      "name": "backpack_delete_is_independent_of_click_guard_setting",
+      "passed": true
     }
   ]
 }

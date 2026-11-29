@@ -11,6 +11,13 @@ public partial class MrPrepperPlus
     float nextBackpackRefresh;
     string deleteAmount = "1", backpackSearch = "", backpackStatus = "";
     Vector2 backpackScroll;
+    bool HandleBackpackDeleteKey()
+    {
+        if (!open || tab != 0 || itemsView != 1 || capture >= 0 || !PointerInsideTrainerWindow() || !Input.GetKeyDown(KeyCode.Delete)) return false;
+        string focus = GUI.GetNameOfFocusedControl();
+        if (focus == "MrPrepperPlus.BackpackSearch" || focus == "MrPrepperPlus.BackpackAmount") return false;
+        Safe(delegate { QueueDeleteBackpack(0, true); }); return true;
+    }
     void RefreshBackpack(bool verbose)
     {
         List<BackpackRow> fresh = new List<BackpackRow>();
@@ -78,8 +85,9 @@ public partial class MrPrepperPlus
     {
         if (GUILayout.Button(L("Odśwież plecak", "Refresh backpack"))) Safe(delegate { RefreshBackpack(true); });
         GUILayout.Label(backpackStatus, wrapStyle);
+        GUI.SetNextControlName("MrPrepperPlus.BackpackSearch");
         backpackSearch = GUILayout.TextField(backpackSearch);
-        backpackScroll = GUILayout.BeginScrollView(backpackScroll, GUILayout.Height(Math.Max(55, height - 165)));
+        backpackScroll = GUILayout.BeginScrollView(backpackScroll, GUILayout.Height(Math.Max(55, height - 205)));
         foreach (BackpackRow row in backpackRows)
         {
             if (row.name.IndexOf(backpackSearch, StringComparison.OrdinalIgnoreCase) < 0 && row.id.IndexOf(backpackSearch, StringComparison.OrdinalIgnoreCase) < 0) continue;
@@ -92,6 +100,7 @@ public partial class MrPrepperPlus
         GUILayout.BeginHorizontal();
         if (GUILayout.Button(L("Usuń 1", "Remove 1"))) Safe(delegate { QueueDeleteBackpack(1, false); });
         if (GUILayout.Button(L("Usuń 10", "Remove 10"))) Safe(delegate { QueueDeleteBackpack(10, false); });
+        GUI.SetNextControlName("MrPrepperPlus.BackpackAmount");
         deleteAmount = GUILayout.TextField(deleteAmount, GUILayout.Width(65));
         if (GUILayout.Button(L("Usuń ilość", "Remove quantity"))) Safe(delegate
         {
@@ -101,5 +110,6 @@ public partial class MrPrepperPlus
         GUILayout.EndHorizontal();
         if (GUILayout.Button(L("Usuń cały zaznaczony stos", "Remove the entire selected stack"))) Safe(delegate { QueueDeleteBackpack(0, true); });
         GUI.enabled = true;
+        GUILayout.Label(L("Delete usuwa zaznaczony stos (kursor nad oknem, poza polem tekstowym).", "Delete removes the selected stack (pointer over window, no text field focused)."), wrapStyle);
     }
 }

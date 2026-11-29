@@ -1,19 +1,3 @@
-
-Welcome to .NET 8.0!
----------------------
-SDK Version: 8.0.427
-
-----------------
-Installed an ASP.NET Core HTTPS development certificate.
-To trust the certificate, view the instructions: https://aka.ms/dotnet-https-linux
-
-----------------
-Write your first app: https://aka.ms/dotnet-hello-world
-Find out what's new: https://aka.ms/dotnet-whats-new
-Explore documentation: https://aka.ms/dotnet-docs
-Report issues and find source on GitHub: https://github.com/dotnet/core
-Use 'dotnet --help' to see available commands or visit: https://aka.ms/dotnet-cli
---------------------------------------------------------------------------------------
 PASS all_cheats_default_off_and_shortcuts_preserved
 PASS float_capacity_restores_after_integer_setting
 PASS external_changes_are_not_overwritten_on_disable
@@ -101,4 +85,17 @@ PASS manual_toggle_cancels_that_pending_startup_option
 PASS unavailable_and_unapproved_experimental_modes_are_skipped
 PASS profile_replaces_remembered_selection
 PASS restoring_is_one_time_and_later_off_stays_off
-RESULT 87/87 passed; fake game/Unity/Harmony behavioral harness.
+PASS generatorless_power_supplies_receivers_without_source_objects
+PASS generatorless_power_preserves_individual_off_toggles
+PASS generatorless_power_handles_reentry_and_new_receivers_via_snapshot
+PASS disabling_virtual_power_recalculates_the_physical_grid
+PASS panic_turns_off_virtual_power_and_it_is_remembered_normally
+PASS fuel_freeze_preserves_rates_and_only_scoped_decrements
+PASS fuel_scope_is_instance_specific_and_cleans_up_on_exception
+PASS virtual_supply_also_prevents_existing_generator_consumption
+PASS invalid_generator_loads_are_sanitized_without_changing_valid_loads
+PASS new_power_hooks_require_inspected_binary_and_match_fixture
+PASS delete_key_removes_selected_stack_only_in_backpack_view
+PASS delete_key_ignores_text_entry_other_views_and_pointer_outside
+PASS backpack_delete_is_independent_of_click_guard_setting
+RESULT 100/100 passed; fake game/Unity/Harmony behavioral harness.

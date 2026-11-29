@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3
+
+- Added generatorless supply using native receiver callbacks, manual device toggles, snapshot iteration and reentry protection; restore physical-grid calculation when disabled.
+- Replaced persistent zeroing of generator rates with instance-scoped fuel-decrease protection during native consumption and skip-time calls. Preserve refuelling, callbacks and exception propagation.
+- Sanitize nonfinite generator load before the native UI consumes it. This is a defensive fix, not confirmation of the reported crash cause.
+- Added Delete for the selected backpack stack with pointer/focus/view guards and existing optional backups.
+- Native-reference compilation, 100 behavioral tests and 15 new power metadata checks passed; live game validation remains outstanding.
+
 ## 0.6.2
 
 - Added default-on persistence for selected continuous options, turbo and status protection. Restore only after native late load and player/status/clock readiness.

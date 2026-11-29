@@ -18,7 +18,7 @@ foreach ($name in @('UnityEngine.dll', 'UnityEngine.CoreModule.dll', 'UnityEngin
 }
 foreach ($reference in $references) { if (!(Test-Path -LiteralPath $reference)) { throw "Missing dependency: $reference" } }
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' -File | Sort-Object Name | ForEach-Object { $_.FullName })
-if ($sources.Count -ne 10) { throw 'Incomplete source package: unexpected number of C# files in src.' }
+if ($sources.Count -ne 11) { throw 'Incomplete source package: unexpected number of C# files in src.' }
 $outputDirectory = Join-Path $PSScriptRoot 'build'
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
 $output = Join-Path $outputDirectory 'MrPrepperPlus.dll'
@@ -83,6 +83,6 @@ try {
 } finally {
     if (Test-Path -LiteralPath $temporary) { Remove-Item -LiteralPath $temporary -Force }
 }
-Write-Host "Installed MrPrepperPlus 0.6.2: $destination"
+Write-Host "Installed MrPrepperPlus 0.6.3: $destination"
 if ($oldCopies.Count -gt 0) { Write-Host "Previous DLL backups: $backupDirectory" }
 Write-Host 'F7 = menu; F12 = disable all and clear saved selection. Selected options resume after loading a save.'

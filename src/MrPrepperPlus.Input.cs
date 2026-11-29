@@ -20,8 +20,10 @@ public partial class MrPrepperPlus
         return map;
     }
     bool PointerOverTrainer()
+    { return blockClicksThroughWindow != null && blockClicksThroughWindow.Value && PointerInsideTrainerWindow(); }
+    bool PointerInsideTrainerWindow()
     {
-        if (!open || blockClicksThroughWindow == null || !blockClicksThroughWindow.Value) return false;
+        if (!open) return false;
         Rect rect = window;
         rect.width = windowWidth.Value; rect.height = minimized ? 88 : windowHeight.Value;
         rect = FitWindow(rect, Screen.width, Screen.height, minimized);

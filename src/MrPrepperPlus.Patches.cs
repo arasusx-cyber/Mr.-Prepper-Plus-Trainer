@@ -67,7 +67,6 @@ public partial class MrPrepperPlus
         foreach (int id in new int[] {8, 9, 10, 11}) RuntimePart(id, "PrepperStatus", "statusesDictionary");
         RuntimePart(15, "MainPlayer", "fWalkingSpeed", "fRunningSpeed");
         RuntimePart(16, "ItemsManager", "inventoryItems");
-        RuntimePart(18, "PowerManager", "powerSources");
         RuntimePart(19, "Cars.AutonomusCarController", "goodMode");
         RuntimePart(20, "Cars.AutonomusCarController", "boostUsage");
 

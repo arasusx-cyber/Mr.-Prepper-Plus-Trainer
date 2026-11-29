@@ -85,7 +85,7 @@ namespace UnityEngine
         public static float Clamp(float x, float min, float max) { if (x < min) return min; if (x > max) return max; return x; }
         public static float Min(float a, float b) { return Math.Min(a, b); }
     }
-    public enum KeyCode { None, F7, F9, F10, F11, F12, Keypad0, Keypad1, Keypad2, Keypad3, Keypad4, Keypad5, Keypad6, Keypad7, Keypad8, Keypad9, KeypadPlus, KeypadMinus, LeftControl, RightControl, Escape, Mouse0 = 323, Mouse1, Mouse2, Mouse3, Mouse4, Mouse5, Mouse6 }
+    public enum KeyCode { Delete = 127, None = 0, F7, F9, F10, F11, F12, Keypad0, Keypad1, Keypad2, Keypad3, Keypad4, Keypad5, Keypad6, Keypad7, Keypad8, Keypad9, KeypadPlus, KeypadMinus, LeftControl, RightControl, Escape, Mouse0 = 323, Mouse1, Mouse2, Mouse3, Mouse4, Mouse5, Mouse6 }
     public static class Input
     {
         public static HashSet<KeyCode> down = new HashSet<KeyCode>(), held = new HashSet<KeyCode>();
@@ -105,6 +105,7 @@ namespace UnityEngine
     public class GUILayoutOption { }
     public static class GUI
     {
+        public static string focusedControlName = ""; public static string GetNameOfFocusedControl() { return focusedControlName; } public static void SetNextControlName(string name) { }
         public static bool enabled = true; public static GUISkin skin = new GUISkin();
         public static Rect Window(int id, Rect rect, Action<int> draw, string name, GUIStyle style) { draw(id); return rect; }
         public static void Label(Rect rect, string text) { } public static void DragWindow(Rect rect) { }
@@ -283,4 +284,27 @@ public class SaveingManager
     public bool WasLoaded { get; set; } = true;
     public static SaveingManager main; public string path;
     public string GetSavePath() { return path; }
+}
+
+public class ItemInstance { public float points = 50; }
+public class PowerThing
+{
+    public bool hasPower, powerToggleOn = true, on = true; public int power = 1, turns; public Action callback;
+    public void TurnOn(bool value, bool updatePower) { hasPower = value; on = value && powerToggleOn; turns++; if (callback != null) callback(); }
+}
+public class PowerReceiver : PowerThing { }
+public class PowerSource : PowerThing
+{
+    public ItemInstance item = new ItemInstance(); public bool needsFuel = true; public float fuelUsePerDay = 24, fuelUsePerSec = .5f;
+    public void UpdateFuelUse() { SetFuel(item.points - 1); }
+    public void Skip(int hours) { SetFuel(item.points - hours); }
+    public void SetFuel(float value) { item.points = value; }
+    public void SetLoad(float value) { }
+}
+public class PowerManager
+{
+    public static PowerManager main; public List<PowerSource> powerSources = new List<PowerSource>(); public List<PowerReceiver> powerReceivers = new List<PowerReceiver>();
+    public int power, nativeUpdates; public bool powerOn;
+    public void UpdatePower() { nativeUpdates++; int demand = powerReceivers.Count; power = powerSources.Count * 10 - demand; TurnOnEverything(power >= 0); }
+    public void TurnOnEverything(bool on) { powerOn = on; foreach (PowerReceiver receiver in powerReceivers) receiver.TurnOn(on, false); }
 }
