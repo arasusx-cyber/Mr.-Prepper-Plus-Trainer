@@ -1,6 +1,13 @@
-# MrPrepperPlus 0.6.3 — prebuilt plugin + PL/EN sources
+# MrPrepperPlus 0.6.4 — prebuilt plugin + PL/EN sources
 
-New in 0.6.3:
+New in 0.6.4:
+
+- **Light Prepper room** in Trainer, next to generatorless power. Brightens the current native room without lamps or electricity. Room brightness ranges from 0.1 to 1.0, default 0.4.
+- Lighting follows room membership. Leaving, disabling or pressing F12 restores the previous room/item colors. Native lighting changes become the new restoration baseline; external shader changes are respected.
+- Uses native room material lighting; no additional lamp or power-source objects are created. Toggle and brightness participate in remembered settings. Room material updates happen on room/brightness/content changes.
+- 111 behavior tests passed. Visual confirmation in the live Windows game remains outstanding.
+
+Retained from 0.6.3:
 
 - **Power without generators** supplies native receivers without physical generator objects and respects individual off toggles. Existing generator fuel is protected during ordinary consumption while enabled. Turning the option off recalculates the physical grid. F12 and remembered selections include this option.
 - In **Items → Remove from backpack**, select a stack and press **Delete** to remove the whole selected stack. The pointer must be over the trainer window. Text fields, other views and hotkey capture do not trigger deletion. Optional backups still apply.
@@ -25,7 +32,7 @@ Retained from 0.6.1:
 
 Removal is immediate; reload an earlier save to undo it.
 
-Close the game, place the `MrPrepperPlus_0.6.3` folder beside `MrPrepper.exe` and run `INSTALUJ.cmd`. It installs the included `build\MrPrepperPlus.dll`; no compiler is required. BepInEx 5 must already be installed. F7 opens the menu and F12 disables options. First installation starts with cheats off; later launches can restore the remembered selection. The new four controls appear at the top of the Trainer tab and have no hotkeys by default.
+Close the game, place the `MrPrepperPlus_0.6.4` folder beside `MrPrepper.exe` and run `INSTALUJ.cmd`. It installs the included `build\MrPrepperPlus.dll`; no compiler is required. BepInEx 5 must already be installed. F7 opens the menu and F12 disables options. First installation starts with cheats off; later launches can restore the remembered selection. The new four controls appear at the top of the Trainer tab and have no hotkeys by default.
 
 Controls retained from 0.6.0:
 
@@ -48,6 +55,6 @@ Advanced hooks and prebuilt installation require the inspected Assembly-CSharp.d
 6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15
 ```
 
-Validation: 100 behavioral tests using game/Unity/Harmony stubs; 39 additional native API checks plus retained results from 135 earlier metadata checks against the same game DLL; compilation against supplied Mono/Unity and available BepInEx 5/Harmony libraries with no errors/warnings. No Windows gameplay, real Harmony detour or Windows installer test was performed. See TESTY.md and the JSON reports.
+Validation: 111 behavioral tests using game/Unity/Harmony stubs; 49 additional native API checks plus retained results from 135 earlier metadata checks against the same game DLL; compilation against supplied Mono/Unity and available BepInEx 5/Harmony libraries with no errors/warnings. No Windows gameplay, real Harmony detour or Windows installer test was performed. See TESTY.md and the JSON reports.
 
 For local source compilation run `Build.ps1 -GamePath "..."`; add `-BuildOnly` to skip installation. `-UsePrebuilt` installs the included DLL. Previous matching plugins are backed up outside plugins. The game assemblies are not included.

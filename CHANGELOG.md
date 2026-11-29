@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4
+
+- Added current-room lighting with a brightness slider, independent of physical lamps and power.
+- Follow native player-room membership; restore previous room/item material colors and logical lamp state on transition, disable and F12. Preserve native baseline updates and external shader changes.
+- Use the existing room material path, update only on room/brightness/content changes and retain remembered toggle/brightness settings.
+- Native-reference compilation, 111 behavior tests and 10 new room-light API contracts passed; live visual verification remains outstanding.
+
 ## 0.6.3
 
 - Added generatorless supply using native receiver callbacks, manual device toggles, snapshot iteration and reentry protection; restore physical-grid calculation when disabled.

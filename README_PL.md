@@ -1,8 +1,16 @@
-# MrPrepperPlus 0.6.3 — gotowa DLL + źródła PL/EN
+# MrPrepperPlus 0.6.4 — gotowa DLL + źródła PL/EN
 
 Aktualizacja przygotowana na podstawie przesłanego `Managed(1).rar`. Pakiet zawiera skompilowany plugin, źródła, instalator i wyniki sprawdzeń. Biblioteki gry nie są dołączone.
 
-## Nowości 0.6.3 — prąd i klawisz Delete
+## Nowości 0.6.4 — oświetlenie aktualnego pokoju
+
+W zakładce **Trainer**, obok zasilania bez generatorów, dodano **„Oświetl pokój Preppersa”**. Opcja rozjaśnia pokój, w którym aktualnie znajduje się postać, także bez lamp i prądu. Suwak **Jasność pokoju** ma zakres 0,1–1,0 (domyślnie 0,4).
+
+Oświetlenie podąża za graczem między pokojami rozpoznawanymi przez grę. Po opuszczeniu pokoju, wyjściu na zewnątrz, wyłączeniu opcji lub F12 przywracane są poprzednie kolory pomieszczenia i przedmiotów. Bieżące zmiany naturalnego oświetlenia gry są uwzględniane przy przywracaniu. Wybór przełącznika i jasność korzystają z istniejącego zapamiętywania ustawień.
+
+Wykorzystywany jest natywny parametr materiałów wnętrza. Mod nie tworzy dodatkowych lamp ani źródeł energii. Odczyt materiałów jest wykonywany przy zmianie pokoju, jasności lub zawartości, a nie przy każdym sprawdzeniu pozycji. Nowa funkcja wymaga próby wizualnej w grze na Twoim komputerze.
+
+## Funkcje z 0.6.3 — prąd i klawisz Delete
 
 - **Trainer → Zasilanie bez generatorów**: zasila odbiorniki bez stawiania fizycznego generatora, również przy braku zasilania sieciowego. Ręcznie wyłączone urządzenia pozostają wyłączone. Istniejące generatory nie tracą paliwa wskutek zwykłego zużycia, gdy opcja jest aktywna. Wyłączenie przywraca obliczenia fizycznej sieci. Opcja korzysta z pamięci wybranych przełączników i F12.
 - **Przedmioty → Usuwanie z plecaka → zaznacz stos → Delete**: usuwa cały zaznaczony stos. Kursor musi być nad oknem trainera. Podczas pisania w wyszukiwarce/polu ilości, w innym widoku lub podczas przypisywania skrótu Delete nie usuwa przedmiotów. Działa z włączoną lub wyłączoną blokadą kliknięć. Kopia przed zmianami, jeśli włączona, obejmuje tę operację.
@@ -33,7 +41,7 @@ Usunięcie działa od razu. Cofnij je przez wczytanie wcześniejszego zapisu. Ko
 ## Instalacja
 
 1. Zamknij Mr. Prepper. Pozostaw zainstalowany BepInEx 5.
-2. Wypakuj folder `MrPrepperPlus_0.6.3` do katalogu z `MrPrepper.exe`.
+2. Wypakuj folder `MrPrepperPlus_0.6.4` do katalogu z `MrPrepper.exe`.
 3. Uruchom `INSTALUJ.cmd`. Instaluje gotową DLL; kompilator nie jest potrzebny.
 4. Wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 5. Usuwanie jest w zakładce **Przedmioty**, a blokada kliknięć w **Ustawieniach**.
@@ -100,7 +108,7 @@ Po zmianie biblioteki gry te opcje zgłoszą brak zgodnej rewizji. Instalacja go
 
 W Diagnostyce **GOTOWE** oznacza znaleziony mechanizm, **UŻYTO** — wykonanie kodu opcji, a **CZĘŚCIOWO** — dostępność części składowych. Nie są to certyfikaty pełnej zgodności rozgrywki. Raport zapisuje się do `BepInEx\MrPrepperPlusDiagnostics`.
 
-Sprawdzenia: **100 testów zachowania**, **39 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
+Sprawdzenia: **111 testów zachowania**, **49 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
 
 ## Kompilacja źródeł i skróty
 

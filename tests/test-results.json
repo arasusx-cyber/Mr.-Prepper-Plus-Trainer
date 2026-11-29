@@ -403,6 +403,50 @@
     {
       "name": "backpack_delete_is_independent_of_click_guard_setting",
       "passed": true
+    },
+    {
+      "name": "current_room_light_works_without_lamps_or_power",
+      "passed": true
+    },
+    {
+      "name": "room_light_follows_latest_room_and_restores_previous_colors",
+      "passed": true
+    },
+    {
+      "name": "leaving_all_rooms_restores_light_and_original_fake_lamp_flag",
+      "passed": true
+    },
+    {
+      "name": "room_light_panic_restores_materials_and_clears_remembered_flag",
+      "passed": true
+    },
+    {
+      "name": "brightness_changes_are_clamped_and_unchanged_ticks_do_not_rebuild_materials",
+      "passed": true
+    },
+    {
+      "name": "native_ambient_change_is_the_new_restore_baseline",
+      "passed": true
+    },
+    {
+      "name": "new_room_materials_are_captured_when_native_content_changes",
+      "passed": true
+    },
+    {
+      "name": "external_shader_change_is_preserved_on_disable",
+      "passed": true
+    },
+    {
+      "name": "room_light_selection_and_brightness_survive_restart",
+      "passed": true
+    },
+    {
+      "name": "room_light_hooks_reject_unknown_game_and_accept_native_shaped_fixture",
+      "passed": true
+    },
+    {
+      "name": "separate_item_renderers_are_lit_and_restored_with_the_room",
+      "passed": true
     }
   ]
 }

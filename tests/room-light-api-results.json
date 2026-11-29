@@ -1,0 +1,81 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "mvid": "34fcce15-e589-49bb-abf6-2094ff81c72b",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "MainPlayer",
+      "member": "hRooms",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "bFakeTurnedOnLamps",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "dItems",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "iHeight",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Item",
+      "member": "hMeshRenderers",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Item",
+      "member": "bDontModifyShader",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "SetRoomAmbientLight",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "UnityEngine.Color"
+      ],
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "RefreshLight",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "AddRoom",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "RoomManager"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "RemoveRoom",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "RoomManager"
+      ],
+      "passed": true
+    }
+  ]
+}

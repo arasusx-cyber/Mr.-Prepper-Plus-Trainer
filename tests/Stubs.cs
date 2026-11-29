@@ -183,7 +183,7 @@ public class ItemsManager
         pending.Clear();
     }
 }
-public class MainPlayer { public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
+public class MainPlayer { public List<RoomManager> hRooms = new List<RoomManager>(); public void AddRoom(RoomManager room) { hRooms.Add(room); } public void RemoveRoom(RoomManager room) { hRooms.Remove(room); } public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
 public class TimeControler
 {
     public struct DayTime { public int hours, minutes, days; public int ToMinutes() { return days * 1440 + hours * 60 + minutes; } }
@@ -213,6 +213,25 @@ public class BuilderManager
 public class GeneralizedBuilderManager { public void Open() { } }
 public class RoomManager
 {
+    public bool bFakeTurnedOnLamps;
+    public int iHeight = 1, lightingRefreshes, ambientCalls;
+    public UnityEngine.Transform transform = new UnityEngine.Transform();
+    public IDictionary dItems = new Hashtable();
+    public void RefreshLight() { lightingRefreshes++; }
+    private void SetRoomAmbientLight(UnityEngine.Color color)
+    {
+        ambientCalls++;
+        float floor = transform.position.y + .1875f - (iHeight - 1) * 2.75f;
+        foreach (UnityEngine.GameObject obj in dItems.Keys)
+        {
+            var item = obj.component as Item; if (item == null || item.bDontModifyShader) continue;
+            foreach (UnityEngine.Renderer r in item.hMeshRenderers) if (r.transform.position.y < 0 && r.bounds.center.y > floor)
+                foreach (UnityEngine.Material m in r.materials) if (m.HasProperty("_RoomLight")) m.SetColor("_RoomLight", color);
+        }
+        foreach (UnityEngine.MeshRenderer renderer in transform.GetComponentsInChildren<UnityEngine.MeshRenderer>(true))
+            foreach (UnityEngine.Material material in renderer.materials) if (material.HasProperty("_RoomLight")) material.SetColor("_RoomLight", color);
+    }
+
     public int rewards; public bool bConstructed; public float fConstructionProgress = .25f;
     public int GetBuildingTime() { return 60; }
     public float AddProgress() { if (fConstructionProgress == 1 && !bConstructed) rewards++; return fConstructionProgress; }
@@ -308,3 +327,25 @@ public class PowerManager
     public void UpdatePower() { nativeUpdates++; int demand = powerReceivers.Count; power = powerSources.Count * 10 - demand; TurnOnEverything(power >= 0); }
     public void TurnOnEverything(bool on) { powerOn = on; foreach (PowerReceiver receiver in powerReceivers) receiver.TurnOn(on, false); }
 }
+
+namespace UnityEngine
+{
+    public class Material : Object
+    {
+        public Color color = new Color(0,0,0,1); public bool roomLightProperty = true;
+        public bool HasProperty(string name) { return name == "_RoomLight" && roomLightProperty; }
+        public Color GetColor(string name) { return color; }
+        public void SetColor(string name, Color value) { color = value; }
+    }
+    public struct Bounds { public Vector3 center; }
+    public class Transform : Object
+    {
+        public Vector3 position; public List<Renderer> children = new List<Renderer>();
+        public T[] GetComponentsInChildren<T>(bool includeInactive) where T : class
+        { var result = new List<T>(); foreach (Renderer child in children) if (child is T) result.Add(child as T); return result.ToArray(); }
+    }
+    public class Renderer : Object { public Material[] materials = new Material[0]; public Transform transform = new Transform(); public Bounds bounds; }
+    public class MeshRenderer : Renderer { }
+    public class GameObject : Object { public object component; public object GetComponent(Type type) { return component; } }
+}
+public class Item { public bool bDontModifyShader; public UnityEngine.Renderer[] hMeshRenderers = new UnityEngine.Renderer[0]; }

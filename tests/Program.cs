@@ -89,6 +89,13 @@ class Program
         IEnumerator original = (IEnumerator)typeof(CraftingManager).GetMethod("UpdateProgress", F).Invoke(CraftingManager.main, null);
         object[] args = {CraftingManager.main, original}; Invoke(null, "CraftRoutinePost", args); return (IEnumerator)args[1];
     }
+    static RoomManager LightRoom(float shade)
+    {
+        var room = new RoomManager();
+        room.transform.children.Add(new MeshRenderer {materials = new[] {new Material {color = new Color(shade,shade,shade,1)}}});
+        return room;
+    }
+    static Material RoomMaterial(RoomManager room) { return room.transform.children[0].materials[0]; }
     static void Main()
     {
         Directory.CreateDirectory(root);
@@ -715,6 +722,72 @@ class Program
             var p = Plugin(); Set(p, "knownGame", true); Set(p, "open", true); Set(p, "itemsView", 1); Config<bool>(p, "blockClicksThroughWindow").Value = false;
             var item = new InterfaceItem {Quantity = 5}; ItemsManager.main.inventoryItems = new[] {item}; Set(p, "selectedBackpackItem", item); Input.mousePosition = new Vector3 {x = 100,y = Screen.height - 100}; Input.down.Add(KeyCode.Delete);
             Assert((bool)Invoke(p, "HandleBackpackDeleteKey") && item.Quantity == 0, "click guard setting disabled Delete");
+        });
+        Test("current_room_light_works_without_lamps_or_power", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            Assert(room.bFakeTurnedOnLamps && RoomMaterial(room).color.r == .4f && PowerManager.main.powerSources.Count == 0, "room not lit independently");
+        });
+        Test("room_light_follows_latest_room_and_restores_previous_colors", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var first = LightRoom(.05f); var second = LightRoom(.15f); MainPlayer.main.hRooms.Add(first); Invoke(p, "Act", 32);
+            MainPlayer.main.hRooms.Add(second); Invoke(null, "PlayerRoomChangedPost");
+            Assert(RoomMaterial(first).color.r == .05f && !first.bFakeTurnedOnLamps && RoomMaterial(second).color.r == .4f, "previous room remained overridden");
+        });
+        Test("leaving_all_rooms_restores_light_and_original_fake_lamp_flag", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.11f); room.bFakeTurnedOnLamps = true; MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            MainPlayer.main.hRooms.Clear(); Invoke(null, "PlayerRoomChangedPost");
+            Assert(RoomMaterial(room).color.r == .11f && room.bFakeTurnedOnLamps && Read(p, "illuminatedRoom") == null, "outside transition lost original state");
+        });
+        Test("room_light_panic_restores_materials_and_clears_remembered_flag", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.08f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32); Invoke(p, "DisableAll");
+            Assert(RoomMaterial(room).color.r == .08f && !room.bFakeTurnedOnLamps && !Startup(p)[32].Value, "panic did not clean lighting");
+        });
+        Test("brightness_changes_are_clamped_and_unchanged_ticks_do_not_rebuild_materials", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32); int calls = room.ambientCalls;
+            Invoke(p, "UpdateRoomLighting"); Assert(room.ambientCalls == calls, "unchanged tick rewrote whole room");
+            Config<float>(p, "roomLightBrightness").Value = .8f; Invoke(p, "UpdateRoomLighting"); Assert(RoomMaterial(room).color.r == .8f, "brightness not applied");
+            Config<float>(p, "roomLightBrightness").Value = float.NaN; Invoke(p, "UpdateRoomLighting"); Assert(RoomMaterial(room).color.r == .4f, "NaN reached shader");
+        });
+        Test("native_ambient_change_is_the_new_restore_baseline", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            object[] args = {room,new Color(.2f,.2f,.2f,1)}; Invoke(null, "RoomAmbientLightPre", args);
+            typeof(RoomManager).GetMethod("SetRoomAmbientLight", F).Invoke(room,new[] {args[1]});
+            Assert(RoomMaterial(room).color.r == .4f, "native update removed active lighting"); Invoke(p, "Act", 32); Assert(RoomMaterial(room).color.r == .2f, "new native baseline lost");
+        });
+        Test("new_room_materials_are_captured_when_native_content_changes", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            var added = new Material {color = new Color(.2f,.2f,.2f,1)}; room.transform.children.Add(new MeshRenderer {materials = new[] {added}});
+            Invoke(null, "RoomLightChangedPost", room); Invoke(p, "UpdateRoomLighting"); Assert(added.color.r == .4f, "new mesh not lit"); Invoke(p, "Act", 32);
+            Assert(RoomMaterial(room).color.r == .05f && added.color.r == .2f, "material baselines mixed");
+        });
+        Test("external_shader_change_is_preserved_on_disable", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            RoomMaterial(room).color = new Color(.9f,.8f,.7f,1); Invoke(p, "Act", 32); Assert(RoomMaterial(room).color.r == .9f, "external shader color overwritten");
+        });
+        Test("room_light_selection_and_brightness_survive_restart", () =>
+        {
+            var old = Plugin(); Set(old, "knownGame", true); Config<float>(old, "roomLightBrightness").Value = .7f; Invoke(old, "Act", 32);
+            var p = Restart(old); var room = LightRoom(.05f); MainPlayer.main.hRooms.Add(room); SaveingManager.main.WasLoaded = true; Step(p, 1, false);
+            Assert(Flags(p)[32] && RoomMaterial(room).color.r == .7f, "room lighting settings not restored");
+        });
+        Test("room_light_hooks_reject_unknown_game_and_accept_native_shaped_fixture", () =>
+        {
+            var p = Plugin(); ((bool[])Read(p, "available"))[32] = false; Invoke(p, "InstallRoomLightPatches"); Assert(!((bool[])Read(p, "available"))[32], "unknown game accepted");
+            Set(p, "knownGame", true); Invoke(p, "InstallRoomLightPatches"); Assert(((bool[])Read(p, "available"))[32], "room hook contract missing");
+        });
+        Test("separate_item_renderers_are_lit_and_restored_with_the_room", () =>
+        {
+            var p = Plugin(); Set(p, "knownGame", true); var room = LightRoom(.05f); room.transform.position = new Vector3 {y = -2};
+            var material = new Material {color = new Color(.2f,.3f,.4f,1)}; var renderer = new Renderer {materials = new[] {material},bounds = new Bounds {center = new Vector3 {y = -.4f}}}; renderer.transform.position = new Vector3 {y = -.5f};
+            room.dItems[new GameObject {component = new Item {hMeshRenderers = new[] {renderer}}}] = 1; MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
+            Assert(material.color.r == .4f, "separate item not illuminated"); Invoke(p, "Act", 32); Assert(material.color.r == .2f && material.color.g == .3f, "separate item color not restored");
         });
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test-results.json"), JsonSerializer.Serialize(new {gameDllAvailable = true, gameApiCheckedSeparately = true, realUnity = false, realHarmony = false, results}, new JsonSerializerOptions {WriteIndented = true}));
         try { Directory.Delete(root, true); } catch { }
