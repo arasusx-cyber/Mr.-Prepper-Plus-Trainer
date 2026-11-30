@@ -155,7 +155,7 @@ public partial class MrPrepperPlus
         if (id <= 0 || SceneManager.sceneCount != 2) throw new InvalidOperationException(L("W domu użyj Unstuck. Ponowne wejście dotyczy osobnej lokacji.", "Use Unstuck at home. Reentry requires a separate location."));
         Scene scene = SceneManager.GetSceneAt(1);
         if (!scene.IsValid() || !scene.isLoaded || String.IsNullOrEmpty(scene.name)) throw new InvalidOperationException("Location scene unavailable");
-        if (backupJob != null || pendingInventoryAction != null || giveRequest != null || Convert.ToBoolean(ReadStatic("TimeControler", "inProgress")))
+        if (backupJob != null || pendingInventoryAction != null || giveRequest != null || manualSaveBusy || nativeSaveRoutines.Count > 0 || Convert.ToBoolean(ReadStatic("TimeControler", "inProgress")))
             throw new InvalidOperationException(L("Poczekaj na zakończenie operacji na przedmiotach lub pracy.", "Wait for the inventory operation or current job to finish."));
         return new Reentry {location = location, loading = loading, saves = saves, scene = scene.name, id = id};
     }

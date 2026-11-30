@@ -1,8 +1,21 @@
-# MrPrepperPlus 0.6.5 — gotowa DLL + źródła PL/EN
+# MrPrepperPlus 0.6.6 — gotowa DLL + źródła PL/EN
 
 Aktualizacja przygotowana na podstawie przesłanego `Managed(1).rar`. Pakiet zawiera skompilowany plugin, źródła, instalator i wyniki sprawdzeń. Biblioteki gry nie są dołączone.
 
-## Nowości 0.6.5 — Unstuck i ponowne wejście do lokacji
+## Nowości 0.6.6 — skok do dnia i zapis bez spania
+
+Nowa zakładka **Skok do dnia** jest dostępna w menu **F7**. Wpisz miesiąc i dzień lub wybierz dzień na siatce 1–30, ustaw godzinę i minutę, a następnie kliknij **Przygotuj skok → SKOCZ DO TEGO DNIA**. Podgląd pokazuje pełną datę i numer dnia gry. Przyciski **−1 dzień / +1 dzień / +7 dni** zmieniają wybrany cel. Możesz skakać w przód i wstecz.
+
+Miesiące mają 30 dni. Numeracja odpowiada kalendarzowi gry: dzień 1 miesiąca 1 to pierwszy dzień, a godziny **00:00–02:59 należą jeszcze do poprzedniego dnia kalendarza**. Zakres: miesiące 1–1000, dni 1–30, godziny 0–23, minuty 0–59. Menu ma teraz dwa rzędy zakładek, żeby mieściło się w mniejszym oknie.
+
+To bezpośrednia zmiana daty i godziny, bez symulowania każdej pominiętej minuty. **Zaległe wizyty i zdarzenia mogą uruchomić się po wznowieniu czasu. Cofnięcie daty nie cofa ukończonych zadań, zawartości plecaka ani już rozegranych wydarzeń.** Nie jest to zamiennik wczytywania starszego zapisu. Turbo i wybrana pauza pozostają bez zmian. Zegar, światło i bieżąca strona kalendarza są odświeżane od razu. Przed skokiem warto użyć przycisku zapisu.
+
+**ZAPISZ TERAZ — bieżący slot, bez spania** jest w zakładkach **Skok do dnia** oraz **Czas / profile**. Zbiera bieżący postęp i zapisuje aktywny slot z obsługą zapisu w trakcie dnia. Nie uruchamia snu ani przejścia do nowego dnia. Poprzedni plik slotu jest kopiowany do `BepInEx/MrPrepperPlusManualSaveBackups/<data-id>/`, zanim gra go nadpisze; jeśli kopia nie może powstać, zapis jest zatrzymany. Natywne kopie gry nadal są tworzone. Błąd zapisu jest pokazywany zamiast komunikatu o powodzeniu.
+
+Obie akcje czekają na zakończenie pracy/craftingu, dialogu, snu, kontroli, ładowania, innego zapisu i operacji na przedmiotach. Nie są dostępne w sekwencjach korzystających z osobnego czasu fabularnego. Zamknij otwarte okna gry i upewnij się, że postać ma sterowanie. Przygotowany skok wygasa po 20 sekundach; zmiana celu, wczytanej gry lub lokacji unieważnia go. **F12 anuluje przygotowany skok**, ale nie cofa zastosowanej daty ani wykonanego zapisu. Akcje nie odtwarzają się automatycznie po uruchomieniu gry.
+
+
+## Funkcje z 0.6.5 — Unstuck i ponowne wejście do lokacji
 
 W zakładce **Trainer**, na samej górze, jest sekcja **Pomoc po zablokowanym dialogu**.
 
@@ -54,7 +67,7 @@ Usunięcie działa od razu. Cofnij je przez wczytanie wcześniejszego zapisu. Ko
 ## Instalacja
 
 1. Zamknij Mr. Prepper. Pozostaw zainstalowany BepInEx 5.
-2. Wypakuj folder `MrPrepperPlus_0.6.5` do katalogu z `MrPrepper.exe`.
+2. Wypakuj folder `MrPrepperPlus_0.6.6` do katalogu z `MrPrepper.exe`.
 3. Uruchom `INSTALUJ.cmd`. Instaluje gotową DLL; kompilator nie jest potrzebny.
 4. Wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 5. Usuwanie jest w zakładce **Przedmioty**, a blokada kliknięć w **Ustawieniach**.
@@ -121,7 +134,7 @@ Po zmianie biblioteki gry te opcje zgłoszą brak zgodnej rewizji. Instalacja go
 
 W Diagnostyce **GOTOWE** oznacza znaleziony mechanizm, **UŻYTO** — wykonanie kodu opcji, a **CZĘŚCIOWO** — dostępność części składowych. Nie są to certyfikaty pełnej zgodności rozgrywki. Raport zapisuje się do `BepInEx\MrPrepperPlusDiagnostics`.
 
-Sprawdzenia: **129 testów zachowania**, **86 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
+Sprawdzenia: **152 testy zachowania**, **143 kontrole metadanych aktualizacji** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
 
 ## Kompilacja źródeł i skróty
 

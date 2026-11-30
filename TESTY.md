@@ -1,7 +1,7 @@
-# MrPrepperPlus 0.6.5 — sprawdzenia
+# MrPrepperPlus 0.6.6 — sprawdzenia
 
-- Kompilacja trzynastu plików C# 5 na rzeczywistych bibliotekach Mono/Unity z przesłanego `Managed(1).rar` oraz BepInEx 5/Harmony: bez błędów i ostrzeżeń. Gotowa DLL odnosi się do środowiska gry, nie .NET 8.
-- **129/129 testów zachowania** na atrapach gry/Unity/Harmony: `tests/test-results.json`. Obejmują wcześniejsze funkcje, kliknięcia/zwolnienie przycisku/drag poza okno, wyłączenie blokady, przewijanie i zachowanie klawiatury, natywny interfejs, minimalizację, mapowanie instrukcji, usuwanie wybranego stosu, pełne usunięcie z natywnym wynikiem false, błędną ilość, zmianę sceny i stosu, błąd kopii oraz układ widoku usuwania.
+- Kompilacja piętnastu plików C# 5 na rzeczywistych bibliotekach Mono/Unity z przesłanego `Managed(1).rar` oraz BepInEx 5/Harmony: bez błędów i ostrzeżeń. Gotowa DLL odnosi się do środowiska gry, nie .NET 8.
+- **152/152 testów zachowania** na atrapach gry/Unity/Harmony: `tests/test-results.json`. Obejmują wcześniejsze funkcje, kliknięcia/zwolnienie przycisku/drag poza okno, wyłączenie blokady, przewijanie i zachowanie klawiatury, natywny interfejs, minimalizację, mapowanie instrukcji, usuwanie wybranego stosu, pełne usunięcie z natywnym wynikiem false, błędną ilość, zmianę sceny i stosu, błąd kopii oraz układ widoku usuwania.
 - **23/23 nowe kontrole interfejsów** rzeczywistej DLL i Unity: `tests/new-api-results.json`. Bez uruchamiania kodu gry. Sprawdzono przeciążenie `RemoveItem(InterfaceItem,int)`, listę ekwipunku, pola przedmiotu oraz metody Input/BaseInput/EventSystem.
 - Zachowane **135/135 wcześniejszych kontraktów** dla identycznej biblioteki: `tests/game-api-results.json`. W tej aktualizacji nie zmieniano wcześniejszych haków rozgrywki.
 - Zachowane cztery testy .NET operacji podmiany pliku z 0.6.0: `tests/InstallerIO`. Poprawka niepustej nazwy kopii w File.Replace pozostaje w instalatorze.
@@ -27,3 +27,9 @@ Odtworzenie testów zachowania: `dotnet run --project tests/Tests.csproj` z .NET
 ## Unstuck i ponowne wejście — 0.6.5
 
 18 nowych scenariuszy obejmuje czyszczenie dialogu bez powtarzania nagród, osierocony dialog, stare callbacki i ponowne użycie tego samego obiektu, blokady postaci/kamery/trybu fabularnego, cel zegara wymagany do kolejnej rozmowy, zachowanie pracy/turbo/pauzy, snapshot przed doładowaniem dokładnej sceny, zachowanie bieżącego plecaka, brak wywołań pełnego wczytania/zapisu, dom, zmienioną lokację/kontekst, zajęte operacje, F12, wznowioną rozmowę, błąd snapshotu i zakończenie ładowania. Potwierdzono 37/37 dodatkowych rzeczywistych interfejsów: `tests/recovery-api-results.json`. Nie odtworzono faktycznej blokady NPC w działającej grze Windows; testy są na atrapach oraz rzeczywistych metadanych.
+
+## Kalendarz i zapis bez spania — 0.6.6
+
+23 nowe scenariusze sprawdzają dokładną datę/godzinę, granice miesięcy, przejście kalendarza o 03:00, cofanie bez wczytania zapisu, nieprawidłowe wartości i granice zakresu, zmianę celu/kontekstu i wygaśnięcie potwierdzenia, blokady podczas pracy/dialogu/snu/kontroli/ładowania/zapisu, F12, zachowanie turbo/pauzy, cofnięcie zmiany zegara przy błędzie odświeżenia, brak symulowania prac, zapis aktualnego stanu i daty, kopię poprzedniego pliku, błędy snapshotu/zapisu/kopii, nieprawidłowy slot, podwójne kliknięcie, natywny zapis asynchroniczny i układ PL/EN w małym oknie.
+
+Potwierdzono **33/33 nowe rzeczywiste pola/metody** w `tests/calendar-save-api-results.json` i łącznie 143/143 kontrole metadanych aktualizacji w `tests/all-update-api-results.json`. Testy zapisu używają plików tymczasowych i atrapy serializacji; nie potwierdzają odczytu przez rzeczywisty Mr. Prepper. Nie testowano gry Windows, podpięcia Harmony ani konkretnego zestawu pominiętych wydarzeń. Przeskok nie odgrywa każdej minuty, a zaległe zdarzenia pozostają obsługiwane przez grę.

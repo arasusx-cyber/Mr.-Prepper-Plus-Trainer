@@ -38,6 +38,9 @@ public partial class MrPrepperPlus
         text.AppendLine("Nonfinite generator loads sanitized: " + nonfinitePowerLoads);
         text.AppendLine("Dialogue recovery ready: " + recoveryReady + "; location reentry ready: " + reentryReady);
         text.AppendLine("Recoveries: " + dialogueRecoveries + "; reentries: " + locationReentries + "; " + recoveryLastReport);
+        text.AppendLine("Calendar jump ready: " + calendarReady + "; jumps: " + calendarJumps + "; " + calendarSupportError + "; " + lastDayJumpReport);
+        text.AppendLine("Manual save ready: " + manualSaveReady + "; saves: " + manualSaves + "; native async routines: " + nativeSaveRoutines.Count + "; " + manualSaveSupportError + "; " + lastManualSaveReport);
+        text.AppendLine("Previous manual-save file: " + lastManualSaveBackup);
         text.AppendLine("Backups configured: " + (!String.IsNullOrEmpty(saveDirectory.Value.Trim())) + "; automatic: " + autoBackup.Value);
         text.AppendLine("Experimental stacks allowed: " + experimentalStacks.Value);
         text.AppendLine("Inspected game revision: " + knownGame + "; expected SHA256=" + SupportedGameHash);

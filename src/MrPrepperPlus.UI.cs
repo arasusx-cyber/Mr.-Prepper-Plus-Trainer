@@ -106,13 +106,14 @@ public partial class MrPrepperPlus
         if (GUILayout.Button("X", GUILayout.Width(35))) { open = false; capture = -1; GUIUtility.keyboardControl = 0; SaveSettings(); }
         GUILayout.EndHorizontal();
         if (minimized) { GUI.DragWindow(new Rect(0, 0, window.width, 20)); return; }
-        tab = GUILayout.Toolbar(tab, new string[] {L("Przedmioty", "Items"), L("Czas / profile", "Time / profiles"), "Trainer", L("Ustawienia", "Settings"), L("Diagnostyka", "Diagnostics")});
-        float bodyHeight = Math.Max(120, window.height - 172);
+        tab = GUILayout.SelectionGrid(tab, new string[] {L("Przedmioty", "Items"), L("Czas / profile", "Time / profiles"), "Trainer", L("Ustawienia", "Settings"), L("Diagnostyka", "Diagnostics"), L("Skok do dnia", "Jump to day")}, 3);
+        float bodyHeight = Math.Max(110, window.height - 197);
         if (tab == 0) DrawItems(bodyHeight);
         else if (tab == 1) DrawTime(bodyHeight);
         else if (tab == 2) DrawTrainer(bodyHeight);
         else if (tab == 3) DrawSettings(bodyHeight);
-        else DrawDiagnostics(bodyHeight);
+        else if (tab == 4) DrawDiagnostics(bodyHeight);
+        else DrawDayJump(bodyHeight);
         GUILayout.FlexibleSpace();
         messageScroll = GUILayout.BeginScrollView(messageScroll, GUILayout.Height(65));
         GUILayout.Label(message, wrapStyle);
@@ -164,6 +165,7 @@ public partial class MrPrepperPlus
         if (Math.Abs(value - speed.Value) > .01f) { speed.Value = value; SettingsChanged(); if (turbo) Safe(delegate { SetScale(value); }); }
         if (GUILayout.Button(turbo ? L("Wyłącz turbo — poprzednie tempo", "Disable turbo — previous speed") : L("Włącz turbo", "Enable turbo"))) Act(1);
         if (GUILayout.Button(paused ? L("Wznów poprzednie tempo", "Resume previous speed") : L("Pauza", "Pause"))) Act(7);
+        DrawManualSave();
         if (GUILayout.Button(L("Normalna szybkość 1x", "Normal speed 1x"))) Act(4);
         if (GUILayout.Button(protect ? L("Wyłącz ochronę parametrów", "Disable status protection") : L("Włącz ochronę parametrów", "Enable status protection"))) Act(5);
         GUILayout.Label(L("Ochrona parametrów nie jest osobną blokadą omdleń lub wymuszonego snu.", "Status protection is not a separate anti-faint or forced-sleep bypass."), wrapStyle);

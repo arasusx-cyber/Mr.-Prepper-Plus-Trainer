@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.6
+
+- New PL/EN **Jump to day / Skok do dnia** tab: calendar month/day grid, precise time, date preview and forward/backward jumps with the native 30-day month and 03:00 calendar boundary.
+- Refresh the native clock displays, lighting and calendar page; preserve turbo/pause and current game progress. No skipped-hour simulation or quest rewind.
+- Add **Save now / Zapisz teraz** to calendar and time tabs. Gather live state and use the native mid-day save semantics and backup generation without sleeping or advancing the day; preserve the previous slot file separately before overwriting it.
+- Reject actions during story-clock sequences, dialogue, inspection, sleep, active jobs/crafting, scene loading, native asynchronous saves and inventory operations. Revalidate jump confirmation against the loaded game/location and target; F12 cancels a prepared jump.
+- Two rows of menu tabs keep labels usable at smaller window sizes. Calendar jumps and saves are one-shot actions and are not restored on startup.
+- 152/152 behavioral fixture tests, including 23 new scenarios; 33/33 new native metadata checks; C# 5 compilation against supplied Mono/Unity and BepInEx/Harmony. Live Windows gameplay remains untested.
+
 ## 0.6.5
 
 - Added one-shot dialogue recovery for transient UI/player/camera/story locks. Preserve reward/display history and current work; guard stale UI callbacks by generation, including reuse of the same dialogue. Restore logical clock targets as well as actual time scale.

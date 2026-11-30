@@ -1,10 +1,10 @@
 {
-  "plugin": "MrPrepperPlus_0.6.5",
+  "plugin": "MrPrepperPlus_0.6.6",
   "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
-  "plugin_sha256": "3ee614486e21d4d456e722f52212728e7fd99381ea2760344fc5f8691f2f392f",
+  "plugin_sha256": "2979fb5a39eb6604cb387e30b663d680e03a9c6a30804a7a55aea6359167545a",
   "native_reference_compilation": "passed; C# 5, supplied Mono and Unity, BepInEx 5 and Harmony; no errors or warnings",
-  "behavioral_fixture_tests_passed": 129,
-  "new_recovery_metadata_checks_passed": 37,
-  "live_windows_dialogue_reentry_test": false,
-  "prepared_utc": "2026-11-30T07:42:19.786955+00:00"
+  "behavioral_fixture_tests_passed": 152,
+  "new_calendar_save_metadata_checks_passed": 33,
+  "live_windows_calendar_and_save_test": false,
+  "prepared_utc": "2026-11-30T10:19:31.735867+00:00"
 }

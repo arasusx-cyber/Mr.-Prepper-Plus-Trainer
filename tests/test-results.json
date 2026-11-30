@@ -519,6 +519,98 @@
     {
       "name": "unstuck_restores_clock_target_needed_for_new_dialogue_clicks",
       "passed": true
+    },
+    {
+      "name": "calendar_exact_month_day_and_time_without_inventory_or_work_simulation",
+      "passed": true
+    },
+    {
+      "name": "calendar_thirty_day_month_boundary",
+      "passed": true
+    },
+    {
+      "name": "calendar_midnight_belongs_to_preceding_day_until_0300",
+      "passed": true
+    },
+    {
+      "name": "calendar_backward_jump_keeps_inventory_and_does_not_load_old_save",
+      "passed": true
+    },
+    {
+      "name": "calendar_invalid_inputs_reject_without_mutation",
+      "passed": true
+    },
+    {
+      "name": "calendar_day_buttons_clamp_and_cross_months",
+      "passed": true
+    },
+    {
+      "name": "calendar_confirmation_rejects_edited_target_and_expiry",
+      "passed": true
+    },
+    {
+      "name": "calendar_confirmation_rejects_new_save_and_new_location",
+      "passed": true
+    },
+    {
+      "name": "calendar_and_manual_save_refuse_story_loading_sleep_and_work",
+      "passed": true
+    },
+    {
+      "name": "calendar_f12_cancels_prepared_jump_and_does_not_undo_applied_date",
+      "passed": true
+    },
+    {
+      "name": "calendar_preserves_manual_pause_turbo_and_physics_step",
+      "passed": true
+    },
+    {
+      "name": "calendar_failed_clock_refresh_rolls_back_date_and_target",
+      "passed": true
+    },
+    {
+      "name": "calendar_unknown_revision_and_changed_month_length_are_rejected",
+      "passed": true
+    },
+    {
+      "name": "manual_save_captures_current_state_keeps_previous_file_and_does_not_sleep",
+      "passed": true
+    },
+    {
+      "name": "manual_save_after_calendar_jump_uses_new_date",
+      "passed": true
+    },
+    {
+      "name": "manual_save_preserves_pause_and_cheat_selection",
+      "passed": true
+    },
+    {
+      "name": "manual_save_gather_failure_does_not_overwrite_file_or_claim_success",
+      "passed": true
+    },
+    {
+      "name": "manual_save_write_failure_keeps_recovery_copy_and_unlocks_button",
+      "passed": true
+    },
+    {
+      "name": "manual_save_rejects_invalid_slot_and_backup_failure_before_native_write",
+      "passed": true
+    },
+    {
+      "name": "manual_save_is_one_shot_and_has_double_click_guard",
+      "passed": true
+    },
+    {
+      "name": "calendar_and_manual_save_wait_for_native_async_save_then_release",
+      "passed": true
+    },
+    {
+      "name": "native_save_tracker_disposal_before_first_move_does_not_leave_busy_state",
+      "passed": true
+    },
+    {
+      "name": "calendar_and_save_menu_render_both_languages_at_small_size",
+      "passed": true
     }
   ]
 }

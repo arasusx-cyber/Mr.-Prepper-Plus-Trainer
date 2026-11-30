@@ -1,0 +1,1128 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "mvid": "34fcce15-e589-49bb-abf6-2094ff81c72b",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "ItemsManager",
+      "member": "RemoveItem",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "InterfaceItem",
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "GetItemsFromEquipment",
+      "kind": "method",
+      "result": "InterfaceItem[]",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "SetInventoryDirty",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "ItemsManager",
+      "member": "UpdateMyCash",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "playerItem",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Quantity",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "InterfaceItem",
+      "member": "Info",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "ItemInfo",
+      "member": "Name",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.EventSystem",
+      "member": "IsPointerOverGameObject",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButtonDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButtonDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButtonUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButtonUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "GetMouseButton",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetMouseButton",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.EventSystems.BaseInput",
+      "member": "get_mouseScrollDelta",
+      "kind": "method",
+      "result": "UnityEngine.Vector2",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "get_mouseScrollDelta",
+      "kind": "method",
+      "result": "UnityEngine.Vector2",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "get_anyKeyDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetAxis",
+      "kind": "method",
+      "result": "System.Single",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetAxisRaw",
+      "kind": "method",
+      "result": "System.Single",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKey",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKeyDown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Input",
+      "member": "GetKeyUp",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [
+        "UnityEngine.KeyCode"
+      ],
+      "passed": true
+    },
+    {
+      "type": "FrameRateLimiter",
+      "member": "Start",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "FrameRateLimiter",
+      "member": "Update",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "SetQualitySettings",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "main",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "hPostProcessingProfile",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "hPostProcessingBehaviour",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "hScreenSpaceAmbientObscurance",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "hDepthOfField",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "QualityManager",
+      "member": "hAntialiasing",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "ambientOcclusion",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "screenSpaceReflection",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "motionBlur",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "depthOfField",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "antialiasing",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "grain",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingProfile",
+      "member": "bloom",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingModel",
+      "member": "get_enabled",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.PostProcessing.PostProcessingModel",
+      "member": "set_enabled",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Application",
+      "member": "set_targetFrameRate",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.Application",
+      "member": "set_runInBackground",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.QualitySettings",
+      "member": "set_vSyncCount",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.QualitySettings",
+      "member": "set_shadowDistance",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Single"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.QualitySettings",
+      "member": "set_shadowResolution",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "UnityEngine.ShadowResolution"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.QualitySettings",
+      "member": "set_pixelLightCount",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "UnityEngine.QualitySettings",
+      "member": "set_realtimeReflectionProbes",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "powerReceivers",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "powerOn",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "power",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerThing",
+      "member": "hasPower",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerThing",
+      "member": "powerToggleOn",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "item",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "needsFuel",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "ItemInstance",
+      "member": "points",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "UpdatePower",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "PowerManager",
+      "member": "TurnOnEverything",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PowerThing",
+      "member": "TurnOn",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "UpdateFuelUse",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "Skip",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Int32"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "SetFuel",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Single"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PowerSource",
+      "member": "SetLoad",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Single"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "hRooms",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "bFakeTurnedOnLamps",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "dItems",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "iHeight",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Item",
+      "member": "hMeshRenderers",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Item",
+      "member": "bDontModifyShader",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "SetRoomAmbientLight",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "UnityEngine.Color"
+      ],
+      "passed": true
+    },
+    {
+      "type": "RoomManager",
+      "member": "RefreshLight",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "AddRoom",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "RoomManager"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "RemoveRoom",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "RoomManager"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "ForceDie",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "cMoveCameraSmoothly",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "bOriginalCameraBlockingState",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "bViewBlocked",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "blockTimeScaleChange",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "iChangeTimeScale",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "iSlowmo",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "targetTimeScale",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "bIsCurrentlyLoading",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "cLoadAsyncScene",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "currentDialogue",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "BlockInput",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "SetBlockCamera",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "ResetCursorToStandard",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "StopCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Collections.IEnumerator"
+      ],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "StopCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "UnityEngine.Coroutine"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "NoInteruptionsMode",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "SetBlockInput",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "StopTimerCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "set_Shown",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "Hide",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "Show",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "OnShown",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "OnHid",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "SetTarget",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "Characters.Dialogue",
+        "UnityEngine.Transform",
+        "UnityEngine.Vector3"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "OnFinish",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "MoveCamera",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "Show",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "OnNextHide",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "get_Finished",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "GetComponent",
+      "kind": "method",
+      "result": "UnityEngine.Component",
+      "args": [
+        "System.Type"
+      ],
+      "passed": true
+    },
+    {
+      "type": "DialogueActions",
+      "member": "CancelInvoke",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "LocationManager",
+      "member": "GetCurrentLocationID",
+      "kind": "method",
+      "result": "System.Int32",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "LoadLocation",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "GatherSaveData",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "get_WasLoaded",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "BuffsManager",
+      "member": "DeactivateBuff",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "BuffType"
+      ],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "realTime",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "toGoToTime",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "lastTickRealTime",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "lastDayTimeValue",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "realTimeText",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "toGoToTimeText",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "inProgress",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler\u002BDayTime",
+      "member": "days",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler\u002BDayTime",
+      "member": "hours",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler\u002BDayTime",
+      "member": "minutes",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "ForceDayTimeUpdate",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "OnDayChange",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "GridedText",
+      "member": "Display",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "CalendarManager",
+      "member": "daysInMonth",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "CalendarManager",
+      "member": "monthMod",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "CalendarManager",
+      "member": "UpdatePlaceholders",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "CalendarManager",
+      "member": "UpdateChecks",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "fakeTimeMode",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "data",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "saveName",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "PlayerData",
+      "member": "IsNapSave",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "GetSavePath",
+      "kind": "method",
+      "result": "System.String",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "InterialSave",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "ISaveAsync",
+      "kind": "method",
+      "result": "System.Collections.IEnumerator",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "GatherSaveData",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "IsInputBlocked",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SleepManager",
+      "member": "IsSleeping",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "noInteruptionsMode",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "CraftingManager",
+      "member": "craftingInProgress",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "currentDialogue",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "get_Shown",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "AgentInvestigating",
+      "member": "get_Investigating",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "InventoryManager",
+      "member": "IsSomethingInScreenCenter",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    }
+  ]
+}

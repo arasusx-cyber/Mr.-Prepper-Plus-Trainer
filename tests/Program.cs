@@ -36,7 +36,7 @@ class Program
         var p = new MrPrepperPlus();
         Set(null, "self", p); Set(null, "craftDepth", 0);
         Set(p, "game", Assembly.GetExecutingAssembly()); Set(p, "harmony", new Harmony("fixture"));
-        Time.realtimeSinceStartup = 1; Time.timeScale = 1; Time.fixedDeltaTime = .02f;
+        Time.time = 100; Time.realtimeSinceStartup = 1; Time.timeScale = 1; Time.fixedDeltaTime = .02f;
         Input.down.Clear(); Input.held.Clear(); GUIUtility.keyboardControl = 0;
         Input.mouseDown.Clear(); Input.mouseHeld.Clear(); Input.mouseUp.Clear(); Input.mousePosition = new Vector3(); Input.anyKeyDown = false; Time.frameCount = 0;
         Event.current = new Event(); Screen.width = 1280; Screen.height = 720;
@@ -48,6 +48,7 @@ class Program
         SleepManager.main = new SleepManager(); BuffsManager.main = new BuffsManager(); SaveingManager.main = new SaveingManager {path = Path.Combine(root, "game-saves")};
         ItemsInfo.main = new ItemsInfo(); ItemsInfo.main.itemsDictionary["wood"] = new ItemInfo();
         ItemsManager.main = new ItemsManager(); PowerManager.main = new PowerManager(); GUI.focusedControlName = ""; Set(null, "fuelUseScopes", null);
+        CalendarManager.main = new CalendarManager(); AgentInvestigating.Instance = new AgentInvestigating(); InventoryManager.main = new InventoryManager();
         RecoveryTrace.steps.Clear(); MainCamera.main = new MainCamera(); LocationManager.main = new LocationManager(); LoadingScreen.main = new LoadingScreen(); Characters.DialogueUI.Instance = new Characters.DialogueUI();
         UnityEngine.SceneManagement.SceneManager.scenes = new List<UnityEngine.SceneManagement.Scene> {new UnityEngine.SceneManagement.Scene {name = "Home", isLoaded = true}, new UnityEngine.SceneManagement.Scene {name = "ForestCabin", isLoaded = true}};
         BepInEx.Paths.BepInExRootPath = Path.Combine(root, "BepInEx");
@@ -104,6 +105,18 @@ class Program
         Assert((bool)Read(p, "recoveryReady") && (bool)Read(p, "reentryReady"), "recovery API fixture mismatch: " + Read(p, "recoverySupportError") + " / " + Read(p, "reentrySupportError"));
     }
     static void ScheduleReentry(MrPrepperPlus p) { Invoke(p, "ArmLocationReentry"); Invoke(p, "ConfirmLocationReentry"); }
+    static void EnableCalendar(MrPrepperPlus p)
+    {
+        Set(p, "knownGame", true); MainPlayer.main.inputBlocked = false; PrepperStatus.main.noInteruptionsMode = false;
+        Invoke(p, "InstallCalendarSupport"); Invoke(p, "InstallManualSaveSupport");
+        Assert((bool)Read(p, "calendarReady") && (bool)Read(p, "manualSaveReady"), "calendar/save fixture mismatch: " + Read(p,"calendarSupportError") + " / " + Read(p,"manualSaveSupportError"));
+    }
+    static void JumpTarget(MrPrepperPlus p, int month, int day, int hour = 6, int minute = 0)
+    { Set(p,"jumpMonth",month.ToString()); Set(p,"jumpDay",day.ToString()); Set(p,"jumpHour",hour.ToString()); Set(p,"jumpMinute",minute.ToString()); }
+    static void Jump(MrPrepperPlus p, int month, int day, int hour = 6, int minute = 0)
+    { JumpTarget(p,month,day,hour,minute); Invoke(p,"ArmDayJump"); Invoke(p,"ConfirmDayJump"); }
+    static void Rejected(Action action)
+    { bool rejected = false; try { action(); } catch (InvalidOperationException) { rejected = true; } catch (ArgumentException) { rejected = true; } Assert(rejected,"operation was accepted"); }
     static void Main()
     {
         Directory.CreateDirectory(root);
@@ -298,7 +311,7 @@ class Program
         Test("all_menu_tabs_run_with_balanced_layout_scopes_in_fixture", () =>
         {
             var p = Plugin(); Set(p, "open", true); SelectWood(p);
-            foreach (string language in new[] {"PL", "EN"}) for (int i = 0; i < 5; i++)
+            foreach (string language in new[] {"PL", "EN"}) for (int i = 0; i < 6; i++)
             { Config<string>(p, "language").Value = language; Set(p, "tab", i); Invoke(p, "OnGUI"); }
             Assert(GUILayout.horizontal == 0 && GUILayout.scroll == 0, "unbalanced layout scopes");
         });
@@ -895,6 +908,140 @@ class Program
         {
             var p = Plugin(); EnableRecovery(p); Time.timeScale = 0; TimeControler.main.targetTimeScale = 0; Invoke(p, "UnstuckDialogue");
             Assert(Time.timeScale == 1 && TimeControler.main.targetTimeScale == 1 && !TimeControler.main.blockTimeScaleChange, "dialogue click clock gate stayed closed");
+        });
+
+        Test("calendar_exact_month_day_and_time_without_inventory_or_work_simulation", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); ItemsManager.main.inventoryItems=new[]{new InterfaceItem{Quantity=23}};
+            Jump(p,2,7,15,34);
+            Assert(TimeControler.realTime.days==36 && TimeControler.realTime.hours==15 && TimeControler.realTime.minutes==34,"wrong target date");
+            Assert(TimeControler.main.toGoToTime.ToMinutes()==TimeControler.realTime.ToMinutes() && TimeControler.main.realTimeText.text=="1534" && TimeControler.main.toGoToTimeText.text=="1534","stale clock");
+            Assert(TimeControler.main.lastTickRealTime==Time.time && CalendarManager.main.monthMod==0 && CalendarManager.main.checks==1 && CalendarManager.main.newDay,"calendar/light not refreshed");
+            Assert(ItemsManager.main.inventoryItems[0].Quantity==23 && SaveingManager.main.fileWrites==0 && TimeControler.main.doneCalls==0 && SleepManager.main.manualSleeps==0,"jump simulated work or saved");
+        });
+        Test("calendar_thirty_day_month_boundary", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); Jump(p,1,30); Assert(TimeControler.realTime.days==29,"day 30 off by one");
+            Jump(p,2,1); Assert(TimeControler.realTime.days==30,"next month off by one");
+        });
+        Test("calendar_midnight_belongs_to_preceding_day_until_0300", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); Jump(p,1,30,2,59); Assert(TimeControler.realTime.days==30,"02:59 wrong calendar date");
+            string caption=(string)Invoke(p,"CalendarCaption",Invoke(p,"ReadCalendarStamp")); Assert(caption.Contains("dzień 30"),"calendar caption disagrees");
+            Jump(p,1,30,3); Assert(TimeControler.realTime.days==29,"03:00 wrong calendar date");
+            Jump(p,1,1,0); Assert(TimeControler.realTime.days==1,"first calendar day at midnight wrong");
+        });
+        Test("calendar_backward_jump_keeps_inventory_and_does_not_load_old_save", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); TimeControler.realTime=new TimeControler.DayTime{days=80,hours=17}; object data=SaveingManager.main.data;
+            Jump(p,1,3,9); Assert(TimeControler.realTime.days==2 && Object.ReferenceEquals(data,SaveingManager.main.data) && SaveingManager.main.loads==0,"rewound game instead of date");
+        });
+        Test("calendar_invalid_inputs_reject_without_mutation", () =>
+        {
+            foreach(var values in new[]{new[]{0,1,6,0},new[]{1001,1,6,0},new[]{1,0,6,0},new[]{1,31,6,0},new[]{1,1,-1,0},new[]{1,1,24,0},new[]{1,1,6,60}})
+            { var p=Plugin(); EnableCalendar(p); JumpTarget(p,values[0],values[1],values[2],values[3]); Rejected(()=>Invoke(p,"ArmDayJump")); Assert(TimeControler.realTime.days==0,"invalid date mutated clock"); }
+            var q=Plugin(); EnableCalendar(q); Set(q,"jumpMonth","99999999999999999999"); Rejected(()=>Invoke(q,"ArmDayJump"));
+        });
+        Test("calendar_day_buttons_clamp_and_cross_months", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); JumpTarget(p,1,30); Invoke(p,"ShiftCalendarDay",1); Assert((string)Read(p,"jumpMonth")=="2" && (string)Read(p,"jumpDay")=="1","next month not selected");
+            JumpTarget(p,1,1); Invoke(p,"ShiftCalendarDay",-1); Assert((string)Read(p,"jumpDay")=="1","negative date selected");
+            JumpTarget(p,1000,30); Invoke(p,"ShiftCalendarDay",7); Assert((string)Read(p,"jumpMonth")=="1000" && (string)Read(p,"jumpDay")=="30","upper bound exceeded");
+        });
+        Test("calendar_confirmation_rejects_edited_target_and_expiry", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); JumpTarget(p,2,3); Invoke(p,"ArmDayJump"); JumpTarget(p,2,4); Rejected(()=>Invoke(p,"ConfirmDayJump")); Assert(TimeControler.realTime.days==0,"edited target applied");
+            Invoke(p,"ArmDayJump"); Time.realtimeSinceStartup+=21; Rejected(()=>Invoke(p,"ConfirmDayJump")); Assert(TimeControler.realTime.days==0,"expired action applied");
+        });
+        Test("calendar_confirmation_rejects_new_save_and_new_location", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); JumpTarget(p,2,3); Invoke(p,"ArmDayJump"); SaveingManager.main.data=new PlayerData(); Rejected(()=>Invoke(p,"ConfirmDayJump"));
+            Invoke(p,"ArmDayJump"); LocationManager.main.id++; Rejected(()=>Invoke(p,"ConfirmDayJump")); Assert(TimeControler.realTime.days==0,"stale session target applied");
+        });
+        Test("calendar_and_manual_save_refuse_story_loading_sleep_and_work", () =>
+        {
+            foreach(string guard in new[]{"loading","story","sleep","work","craft","input","dialogue","inspection","panel","notloaded","forcedeath","cutscene"})
+            {
+                var p=Plugin(); EnableCalendar(p);
+                switch(guard){case "loading":LoadingScreen.main.bIsCurrentlyLoading=true;break;case "story":SaveingManager.main.fakeTimeMode=true;break;case "sleep":SleepManager.main.state=SleepManager.State.sleeping;break;case "work":TimeControler.inProgress=true;break;case "craft":CraftingManager.craftingInProgress=true;break;case "input":MainPlayer.main.inputBlocked=true;break;case "dialogue":Characters.DialogueUI.Instance.currentDialogue=new Characters.Dialogue();break;case "inspection":AgentInvestigating.Instance.Investigating=true;break;case "panel":InventoryManager.main.centered=true;break;case "notloaded":SaveingManager.main.WasLoaded=false;break;case "forcedeath":MainPlayer.main.ForceDie=true;break;case "cutscene":PrepperStatus.main.noInteruptionsMode=true;break;}
+                Rejected(()=>Invoke(p,"ArmDayJump")); Rejected(()=>Invoke(p,"SaveNow")); Assert(SaveingManager.main.fileWrites==0 && TimeControler.realTime.days==0,"guard failed: "+guard);
+            }
+        });
+        Test("calendar_f12_cancels_prepared_jump_and_does_not_undo_applied_date", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); JumpTarget(p,2,3); Invoke(p,"ArmDayJump"); Invoke(p,"DisableAll"); Rejected(()=>Invoke(p,"ConfirmDayJump"));
+            Jump(p,2,3); Invoke(p,"DisableAll"); Assert(TimeControler.realTime.days==32,"panic reverted already applied date");
+        });
+        Test("calendar_preserves_manual_pause_turbo_and_physics_step", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); Invoke(p,"Act",1); float fixedStep=Time.fixedDeltaTime; Jump(p,3,2); Assert(Time.timeScale==3 && Time.fixedDeltaTime==fixedStep && (bool)Read(p,"turbo"),"turbo changed");
+            Invoke(p,"Act",7); Jump(p,3,4); Assert(Time.timeScale==0 && (bool)Read(p,"paused"),"pause changed");
+        });
+        Test("calendar_failed_clock_refresh_rolls_back_date_and_target", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); TimeControler.main.toGoToTime=new TimeControler.DayTime{days=1,hours=4}; int target=TimeControler.main.toGoToTime.ToMinutes();
+            JumpTarget(p,2,3); Invoke(p,"ArmDayJump"); TimeControler.main.failLightOnce=true; bool failed=false; try{Invoke(p,"ConfirmDayJump");}catch(Exception e){failed=e.GetBaseException() is IOException;}
+            Assert(failed && TimeControler.realTime.days==0 && TimeControler.realTime.hours==23 && TimeControler.main.toGoToTime.ToMinutes()==target && TimeControler.main.dayChanges==0,"partial clock mutation left behind");
+        });
+        Test("calendar_unknown_revision_and_changed_month_length_are_rejected", () =>
+        {
+            var p=Plugin(); Invoke(p,"InstallCalendarSupport"); Invoke(p,"InstallManualSaveSupport"); Assert(!(bool)Read(p,"calendarReady") && !(bool)Read(p,"manualSaveReady"),"unknown binary accepted");
+            EnableCalendar(p); CalendarManager.main.daysInMonth=31; Rejected(()=>Invoke(p,"ArmDayJump"));
+        });
+        Test("manual_save_captures_current_state_keeps_previous_file_and_does_not_sleep", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); string folder=SaveFolder(); SaveingManager.main.path=folder; string path=Path.Combine(folder,"slot1.prp"); File.WriteAllText(path,"previous-save");
+            TimeControler.realTime=new TimeControler.DayTime{days=16,hours=14,minutes=22}; Invoke(p,"SaveNow");
+            Assert(RecoveryTrace.steps.SequenceEqual(new[]{"snapshot","write"}) && SaveingManager.main.fileWrites==1 && File.ReadAllText(path)==(16*1440+14*60+22)+":True","live state not serialized as mid-day save");
+            Assert(File.ReadAllText((string)Read(p,"lastManualSaveBackup"))=="previous-save" && TimeControler.realTime.days==16 && TimeControler.realTime.hours==14 && SleepManager.main.manualSleeps==0 && SaveingManager.main.loads==0,"save changed day or lost previous file");
+        });
+        Test("manual_save_after_calendar_jump_uses_new_date", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); SaveingManager.main.path=SaveFolder(); Jump(p,2,8,10,15); Invoke(p,"SaveNow");
+            Assert(SaveingManager.main.data.dayTime.days==37 && SaveingManager.main.data.dayTime.hours==10 && SaveingManager.main.fileWrites==1,"jumped date not captured");
+        });
+        Test("manual_save_preserves_pause_and_cheat_selection", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); SaveingManager.main.path=SaveFolder(); Invoke(p,"Act",7); Flags(p)[31]=true; Invoke(p,"SaveNow");
+            Assert(Time.timeScale==0 && Flags(p)[31] && (bool)Read(p,"paused"),"save changed trainer selection");
+        });
+        Test("manual_save_gather_failure_does_not_overwrite_file_or_claim_success", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); SaveingManager.main.path=SaveFolder(); string path=Path.Combine(SaveingManager.main.path,"slot1.prp");File.WriteAllText(path,"before"); SaveingManager.main.failGather=true;
+            bool failed=false;try{Invoke(p,"SaveNow");}catch(IOException){failed=true;} Assert(failed && File.ReadAllText(path)=="before" && SaveingManager.main.fileWrites==0 && !(bool)Read(p,"manualSaveBusy") && (int)Read(p,"manualSaves")==0 && !SaveingManager.main.data.IsNapSave,"failed gather affected save");
+        });
+        Test("manual_save_write_failure_keeps_recovery_copy_and_unlocks_button", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); SaveingManager.main.path=SaveFolder(); string path=Path.Combine(SaveingManager.main.path,"slot1.prp");File.WriteAllText(path,"before");SaveingManager.main.failWrite=true;
+            bool failed=false;try{Invoke(p,"SaveNow");}catch(IOException){failed=true;} Assert(failed && File.ReadAllText((string)Read(p,"lastManualSaveBackup"))=="before" && !(bool)Read(p,"manualSaveBusy") && (int)Read(p,"manualSaves")==0,"write failure not handled");
+        });
+        Test("manual_save_rejects_invalid_slot_and_backup_failure_before_native_write", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); SaveingManager.main.saveName="../backup.sav"; Rejected(()=>Invoke(p,"SaveNow"));
+            SaveingManager.main.saveName="slot1.prp"; SaveingManager.main.path=SaveFolder();File.WriteAllText(Path.Combine(SaveingManager.main.path,"slot1.prp"),"before"); string blocked=Path.Combine(root,"blocked-root");File.WriteAllText(blocked,"file");BepInEx.Paths.BepInExRootPath=blocked;
+            bool failed=false;try{Invoke(p,"SaveNow");}catch(IOException){failed=true;} Assert(failed && SaveingManager.main.fileWrites==0,"write ran without prior backup");
+        });
+        Test("manual_save_is_one_shot_and_has_double_click_guard", () =>
+        {
+            var p=Plugin(); EnableCalendar(p);SaveingManager.main.path=SaveFolder();Invoke(p,"SaveNow"); Rejected(()=>Invoke(p,"SaveNow")); Step(p,2,false);
+            Assert(SaveingManager.main.fileWrites==1,"save automatically repeated"); Invoke(p,"SaveNow"); Assert(SaveingManager.main.fileWrites==2,"explicit second save refused");
+        });
+        Test("calendar_and_manual_save_wait_for_native_async_save_then_release", () =>
+        {
+            var p=Plugin(); EnableCalendar(p); object[] args={new List<int>{1,2}.GetEnumerator()}; Invoke(null,"NativeSaveRoutinePost",args); var routine=(IEnumerator)args[0];
+            Rejected(()=>Invoke(p,"ArmDayJump")); Rejected(()=>Invoke(p,"SaveNow")); while(routine.MoveNext()){} Invoke(p,"ArmDayJump");
+            Assert(((HashSet<object>)Read(p,"nativeSaveRoutines")).Count==0,"completed native save stayed busy");
+        });
+        Test("native_save_tracker_disposal_before_first_move_does_not_leave_busy_state", () =>
+        {
+            var p=Plugin();EnableCalendar(p);object[] args={new List<int>{1}.GetEnumerator()};Invoke(null,"NativeSaveRoutinePost",args);((IDisposable)args[0]).Dispose();Invoke(p,"ArmDayJump");
+            Assert(((HashSet<object>)Read(p,"nativeSaveRoutines")).Count==0,"cancelled save stayed busy");
+        });
+        Test("calendar_and_save_menu_render_both_languages_at_small_size", () =>
+        {
+            var p=Plugin();EnableCalendar(p);Set(p,"open",true);Screen.width=640;Screen.height=480;Set(p,"tab",5);
+            foreach(string language in new[]{"PL","EN"}){Config<string>(p,"language").Value=language;Invoke(p,"OnGUI");}
+            Assert(GUILayout.horizontal==0 && GUILayout.scroll==0,"unbalanced calendar UI scopes");
         });
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test-results.json"), JsonSerializer.Serialize(new {gameDllAvailable = true, gameApiCheckedSeparately = true, realUnity = false, realHarmony = false, results}, new JsonSerializerOptions {WriteIndented = true}));
         try { Directory.Delete(root, true); } catch { }

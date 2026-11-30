@@ -78,7 +78,7 @@ namespace UnityEngine
         public GUIStyle() { } public GUIStyle(GUIStyle other) { }
     }
     public class GUISkin { public GUIStyle label = new GUIStyle(), window = new GUIStyle(); }
-    public static class Time { public static float timeScale = 1, fixedDeltaTime = .02f, realtimeSinceStartup; public static int frameCount; }
+    public static class Time { public static float timeScale = 1, fixedDeltaTime = .02f, realtimeSinceStartup, time; public static int frameCount; }
     public static class Screen { public static int width = 1280, height = 720; }
     public static class Mathf
     {
@@ -184,11 +184,15 @@ public class ItemsManager
         pending.Clear();
     }
 }
-public class MainPlayer { public bool inputBlocked = true; public void BlockInput(bool value) { inputBlocked = value; } public List<RoomManager> hRooms = new List<RoomManager>(); public void AddRoom(RoomManager room) { hRooms.Add(room); } public void RemoveRoom(RoomManager room) { hRooms.Remove(room); } public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
+public class MainPlayer { public bool IsInputBlocked() { return inputBlocked; } public bool inputBlocked = true; public void BlockInput(bool value) { inputBlocked = value; } public List<RoomManager> hRooms = new List<RoomManager>(); public void AddRoom(RoomManager room) { hRooms.Add(room); } public void RemoveRoom(RoomManager room) { hRooms.Remove(room); } public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
 public class TimeControler
 {
     public struct DayTime { public int hours, minutes, days; public int ToMinutes() { return days * 1440 + hours * 60 + minutes; } }
     public static TimeControler main; public static bool inProgress; public static DayTime realTime; public static Action OnFFStop;
+    public DayTime toGoToTime; public float lastTickRealTime, lastDayTimeValue; public int dayChanges, lightChanges; public bool failLightOnce;
+    public GridedText realTimeText = new GridedText(), toGoToTimeText = new GridedText();
+    public void ForceDayTimeUpdate() { lightChanges++; if (failLightOnce) { failLightOnce = false; throw new IOException("lighting failed"); } }
+    public void OnDayChange() { dayChanges++; CalendarManager.main.newDay = true; }
     public float targetTimeScale; public bool blockInput = true, blockTimeScaleChange = true; public UnityEngine.Coroutine iChangeTimeScale, iSlowmo; public void SetBlockInput(bool value) { blockInput = value; } public void StopCoroutine(UnityEngine.Coroutine value) { }
     public int currentCountdownMinutes, maxMinutes, stops, invokes, doneCalls; public float minuteTime = 1, factor = 1; public bool armed;
     public void SetTimeScale(float n) { UnityEngine.Time.timeScale = n; }
@@ -303,7 +307,10 @@ public class SleepManager
 public class SaveingManager
 {
     public bool WasLoaded { get; set; } = true;
-    public bool failGather; public int gathers, loads, fileWrites; public object data = new object(); public void GatherSaveData() { gathers++; RecoveryTrace.steps.Add("snapshot"); if (failGather) throw new IOException("snapshot failed"); } public void Load() { loads++; } public void SaveFile() { fileWrites++; }
+    public bool failGather; public int gathers, loads, fileWrites; public PlayerData data = new PlayerData(); public void GatherSaveData() { gathers++; RecoveryTrace.steps.Add("snapshot"); if (failGather) throw new IOException("snapshot failed"); data.dayTime = TimeControler.realTime; if (onGather != null) onGather(); } public void Load() { loads++; } public void SaveFile() { fileWrites++; }
+    public Action onGather; public bool fakeTimeMode, failWrite; public string saveName = "slot1.prp";
+    private IEnumerator ISaveAsync() { yield return null; }
+    private void InterialSave() { if (failWrite) throw new IOException("disk failed"); Directory.CreateDirectory(path); File.WriteAllText(Path.Combine(path,saveName), data.dayTime.ToMinutes() + ":" + data.IsNapSave); fileWrites++; RecoveryTrace.steps.Add("write"); }
     public static SaveingManager main; public string path;
     public string GetSavePath() { return path; }
 }
@@ -409,3 +416,14 @@ namespace Characters
 }
 
 public static class RecoveryTrace { public static List<string> steps = new List<string>(); }
+
+public class PlayerData { public bool IsNapSave; public TimeControler.DayTime dayTime; }
+public class GridedText { public string text; public void Display(string value) { text = value; } }
+public class CalendarManager
+{
+    public static CalendarManager main; public int daysInMonth = 30, monthMod, checks, placeholders; public bool newDay;
+    private void UpdatePlaceholders() { placeholders++; }
+    public void UpdateChecks() { checks++; }
+}
+public class AgentInvestigating { public static AgentInvestigating Instance { get; set; } public bool Investigating { get; set; } }
+public class InventoryManager { public static InventoryManager main; public bool centered; public bool IsSomethingInScreenCenter() { return centered; } }
