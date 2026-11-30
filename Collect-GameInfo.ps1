@@ -13,7 +13,7 @@ Copy-Item -LiteralPath $assembly -Destination (Join-Path $folder 'Assembly-CShar
 $log = Join-Path $GamePath 'BepInEx\LogOutput.log'
 if (Test-Path -LiteralPath $log) { Copy-Item -LiteralPath $log -Destination (Join-Path $folder 'LogOutput.log') }
 $facts = @(
-    'MrPrepperPlus 0.6.4 compatibility input',
+    'MrPrepperPlus 0.6.5 compatibility input',
     ('Assembly SHA256: ' + (Get-FileHash -LiteralPath $assembly -Algorithm SHA256).Hash.ToLowerInvariant()),
     'Contains the game code library and optional BepInEx log; no saves are collected.',
     'Review the log before sharing: it may contain local paths and plugin names.'

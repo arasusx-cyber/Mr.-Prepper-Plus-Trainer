@@ -48,6 +48,8 @@ class Program
         SleepManager.main = new SleepManager(); BuffsManager.main = new BuffsManager(); SaveingManager.main = new SaveingManager {path = Path.Combine(root, "game-saves")};
         ItemsInfo.main = new ItemsInfo(); ItemsInfo.main.itemsDictionary["wood"] = new ItemInfo();
         ItemsManager.main = new ItemsManager(); PowerManager.main = new PowerManager(); GUI.focusedControlName = ""; Set(null, "fuelUseScopes", null);
+        RecoveryTrace.steps.Clear(); MainCamera.main = new MainCamera(); LocationManager.main = new LocationManager(); LoadingScreen.main = new LoadingScreen(); Characters.DialogueUI.Instance = new Characters.DialogueUI();
+        UnityEngine.SceneManagement.SceneManager.scenes = new List<UnityEngine.SceneManagement.Scene> {new UnityEngine.SceneManagement.Scene {name = "Home", isLoaded = true}, new UnityEngine.SceneManagement.Scene {name = "ForestCabin", isLoaded = true}};
         BepInEx.Paths.BepInExRootPath = Path.Combine(root, "BepInEx");
         return p;
     }
@@ -96,6 +98,12 @@ class Program
         return room;
     }
     static Material RoomMaterial(RoomManager room) { return room.transform.children[0].materials[0]; }
+    static void EnableRecovery(MrPrepperPlus p)
+    {
+        Set(p, "knownGame", true); Invoke(p, "InstallRecoverySupport");
+        Assert((bool)Read(p, "recoveryReady") && (bool)Read(p, "reentryReady"), "recovery API fixture mismatch: " + Read(p, "recoverySupportError") + " / " + Read(p, "reentrySupportError"));
+    }
+    static void ScheduleReentry(MrPrepperPlus p) { Invoke(p, "ArmLocationReentry"); Invoke(p, "ConfirmLocationReentry"); }
     static void Main()
     {
         Directory.CreateDirectory(root);
@@ -788,6 +796,105 @@ class Program
             var material = new Material {color = new Color(.2f,.3f,.4f,1)}; var renderer = new Renderer {materials = new[] {material},bounds = new Bounds {center = new Vector3 {y = -.4f}}}; renderer.transform.position = new Vector3 {y = -.5f};
             room.dItems[new GameObject {component = new Item {hMeshRenderers = new[] {renderer}}}] = 1; MainPlayer.main.hRooms.Add(room); Invoke(p, "Act", 32);
             Assert(material.color.r == .4f, "separate item not illuminated"); Invoke(p, "Act", 32); Assert(material.color.r == .2f && material.color.g == .3f, "separate item color not restored");
+        });
+        Test("unstuck_finishes_only_transient_dialogue_state_and_restores_controls", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var dialogue = new Characters.Dialogue(); Characters.DialogueUI.Instance.currentDialogue = dialogue;
+            MainCamera.main.cMoveCameraSmoothly = new List<int> {1}.GetEnumerator(); Invoke(p, "UnstuckDialogue");
+            Assert(dialogue.Finished && dialogue.finishes == 1 && !dialogue.WasDisplayed && dialogue.rewards == 0, "quest/display history changed");
+            Assert(!MainPlayer.main.inputBlocked && !MainCamera.main.bBlockCamera && !MainCamera.main.bBlockInput && MainCamera.main.cMoveCameraSmoothly == null, "controls still blocked");
+            Assert(!PrepperStatus.main.noInteruptionsMode && !TimeControler.main.blockInput && BuffsManager.main.removed.Contains(BuffType.KeepCalm), "story state retained");
+        });
+        Test("unstuck_recovers_last_tracked_dialogue_when_ui_target_is_already_null", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var dialogue = new Characters.Dialogue(); Invoke(null, "RecoveryDialogueTargetPost", dialogue); Invoke(p, "UnstuckDialogue");
+            Assert(dialogue.Finished && dialogue.finishes == 1 && Characters.DialogueUI.Instance.currentDialogue == null, "orphaned dialogue not cleaned");
+        });
+        Test("recovered_dialogue_late_callbacks_are_blocked_but_fresh_dialogue_can_start", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var dialogue = new Characters.Dialogue(); Characters.DialogueUI.Instance.currentDialogue = dialogue; Invoke(p, "UnstuckDialogue");
+            Assert(!(bool)Invoke(null, "RecoveredUICallbackPre", (Action)dialogue.LateCallback) && !(bool)Invoke(null, "RecoveredDialogueCallPre", dialogue), "late callback allowed to relock controls");
+            var other = new Characters.Dialogue(); Assert((bool)Invoke(null, "RecoveredUICallbackPre", (Action)other.LateCallback), "different dialogue blocked");
+            Invoke(null, "RecoveryDialogueShowPre", dialogue); Assert((bool)Invoke(null, "RecoveredUICallbackPre", (Action)dialogue.LateCallback), "fresh reuse of dialogue blocked");
+        });
+        Test("repeating_unstuck_does_not_repeat_dialogue_rewards_or_finish", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var dialogue = new Characters.Dialogue(); Characters.DialogueUI.Instance.currentDialogue = dialogue; Invoke(null, "RecoveryDialogueTargetPost", dialogue);
+            Invoke(p, "UnstuckDialogue"); Invoke(p, "UnstuckDialogue"); Assert(dialogue.finishes == 1 && dialogue.rewards == 0, "completion repeated");
+        });
+        Test("unstuck_preserves_active_work_and_its_countdown", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); TimeControler.main.StartCountdown(30); Time.timeScale = 3; Invoke(p, "UnstuckDialogue");
+            Assert(TimeControler.inProgress && TimeControler.main.currentCountdownMinutes == 30 && TimeControler.main.stops == 0 && Time.timeScale == 3, "active work interrupted");
+        });
+        Test("unstuck_preserves_trainer_turbo_and_manual_pause", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); Invoke(p, "Act", 1); Invoke(p, "UnstuckDialogue"); Assert(Time.timeScale == 3 && (bool)Read(p, "turbo"), "turbo lost");
+            Invoke(p, "Act", 7); Invoke(p, "UnstuckDialogue"); Assert(Time.timeScale == 0 && (bool)Read(p, "paused"), "manual pause lost");
+        });
+        Test("reentry_snapshots_live_state_then_reloads_exact_additive_scene_without_disk_load", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var item = new InterfaceItem {Quantity = 23}; ItemsManager.main.inventoryItems = new[] {item}; object data = SaveingManager.main.data;
+            ScheduleReentry(p); Assert(LoadingScreen.main.reentries == 0, "reentry did not wait for cleanup"); Step(p, .3f, false);
+            Assert(RecoveryTrace.steps.SequenceEqual(new[] {"snapshot","load"}) && LoadingScreen.main.lastScene == "ForestCabin", "wrong snapshot order or scene");
+            Assert(SaveingManager.main.loads == 0 && SaveingManager.main.fileWrites == 0 && LoadingScreen.main.fullLoads == 0 && Object.ReferenceEquals(data, SaveingManager.main.data) && item.Quantity == 23, "old save loaded or current inventory replaced");
+        });
+        Test("reentry_is_unavailable_at_home", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); LocationManager.main.id = 0; bool rejected = false; try { Invoke(p, "ArmLocationReentry"); } catch (InvalidOperationException) { rejected = true; }
+            Assert(rejected && LoadingScreen.main.fullLoads == 0 && SaveingManager.main.gathers == 0, "home reentry fell back to old save");
+        });
+        Test("reentry_confirmation_rejects_changed_location", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); Invoke(p, "ArmLocationReentry"); UnityEngine.SceneManagement.SceneManager.scenes[1] = new UnityEngine.SceneManagement.Scene {name = "AnotherLocation",isLoaded = true};
+            bool rejected = false; try { Invoke(p, "ConfirmLocationReentry"); } catch (InvalidOperationException) { rejected = true; } Assert(rejected && LoadingScreen.main.reentries == 0, "stale confirmation accepted");
+        });
+        Test("reentry_rejects_loading_and_active_inventory_operations", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); LoadingScreen.main.bIsCurrentlyLoading = true; bool rejected = false; try { Invoke(p, "ArmLocationReentry"); } catch (InvalidOperationException) { rejected = true; }
+            Assert(rejected, "concurrent loading accepted"); LoadingScreen.main.bIsCurrentlyLoading = false; SelectWood(p); Invoke(p, "QueueGive", 10); rejected = false;
+            try { Invoke(p, "ArmLocationReentry"); } catch (InvalidOperationException) { rejected = true; } Assert(rejected, "inventory operation not protected");
+        });
+        Test("f12_cancels_queued_reentry_before_snapshot", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); ScheduleReentry(p); Invoke(p, "DisableAll"); Step(p, .3f, false);
+            Assert(LoadingScreen.main.reentries == 0 && SaveingManager.main.gathers == 0 && Read(p, "pendingReentry") == null, "panic did not cancel queued action");
+        });
+        Test("resumed_native_dialogue_cancels_reentry_without_skipping_it", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); ScheduleReentry(p); var next = new Characters.Dialogue(); Characters.DialogueUI.Instance.currentDialogue = next; Step(p, .3f, false);
+            Assert(LoadingScreen.main.reentries == 0 && SaveingManager.main.gathers == 0 && !next.Finished && Object.ReferenceEquals(Characters.DialogueUI.Instance.currentDialogue,next), "resumed scene was skipped");
+        });
+        Test("reentry_completion_restores_current_selected_time_mode", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); Invoke(p, "Act", 1); ScheduleReentry(p); Step(p, .3f, false); LoadingScreen.main.Complete(); Step(p, .6f, false);
+            Assert(Time.timeScale == 3 && Read(p, "pendingReentry") == null, "selected time mode not restored");
+        });
+        Test("failed_live_snapshot_prevents_location_reload", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); SaveingManager.main.failGather = true; ScheduleReentry(p); Step(p, .3f, false);
+            Assert(LoadingScreen.main.reentries == 0 && Read(p, "pendingReentry") == null && SaveingManager.main.fileWrites == 0, "reload ran after failed snapshot");
+        });
+        Test("changed_game_context_stops_post_reload_adjustments", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); ScheduleReentry(p); Step(p, .3f, false); SaveingManager.main = new SaveingManager(); Time.timeScale = 2; Step(p, .6f, false);
+            Assert(Read(p, "pendingReentry") == null && Time.timeScale == 2, "foreign context time overwritten");
+        });
+        Test("recovery_support_rejects_uninspected_binary", () =>
+        {
+            var p = Plugin(); Invoke(p, "InstallRecoverySupport"); Assert(!(bool)Read(p, "recoveryReady") && !(bool)Read(p, "reentryReady"), "unknown game recovery enabled");
+        });
+        Test("stale_ui_callback_stays_cancelled_after_the_same_dialogue_is_reused", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); var dialogue = new Characters.Dialogue(); Characters.DialogueUI.Instance.currentDialogue = dialogue;
+            object[] before = {(Action)dialogue.LateCallback}; Invoke(null, "WrapRecoveryUICallbackPre", before); Invoke(p, "UnstuckDialogue"); Invoke(null, "RecoveryDialogueShowPre", dialogue);
+            Assert(!(bool)Invoke(null, "RecoveredUICallbackPre", before[0]), "old callback rearmed with same dialogue"); ((Action)before[0])(); Assert(dialogue.rewards == 0, "stale callback ran");
+            object[] after = {(Action)dialogue.LateCallback}; Invoke(null, "WrapRecoveryUICallbackPre", after); Assert((bool)Invoke(null, "RecoveredUICallbackPre", after[0]), "fresh callback blocked");
+        });
+        Test("unstuck_restores_clock_target_needed_for_new_dialogue_clicks", () =>
+        {
+            var p = Plugin(); EnableRecovery(p); Time.timeScale = 0; TimeControler.main.targetTimeScale = 0; Invoke(p, "UnstuckDialogue");
+            Assert(Time.timeScale == 1 && TimeControler.main.targetTimeScale == 1 && !TimeControler.main.blockTimeScaleChange, "dialogue click clock gate stayed closed");
         });
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "test-results.json"), JsonSerializer.Serialize(new {gameDllAvailable = true, gameApiCheckedSeparately = true, realUnity = false, realHarmony = false, results}, new JsonSerializerOptions {WriteIndented = true}));
         try { Directory.Delete(root, true); } catch { }

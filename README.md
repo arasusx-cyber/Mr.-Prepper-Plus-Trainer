@@ -6,12 +6,23 @@ Trainer z menu **PL / EN** do Mr. Prepper: wygodniejsze budowanie, crafting, zar
 
 | Paczka | Co zawiera |
 | --- | --- |
-| **[MrPrepperPlus 0.6.4 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.4_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
+| **[MrPrepperPlus 0.6.5 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperPlus_0.6.5_PL_EN.zip)** | Gotowy trainer, instalator, źródła i instrukcja PL/EN. |
 | **[Mr Prepper Cooler 0.1.0 — pobierz ZIP](https://github.com/arasusx-cyber/Mr.-Prepper-Plus-Trainer/raw/refs/heads/main/downloads/MrPrepperCooler_0.1.0.zip)** | Osobny dodatek: 30 FPS, oszczędzanie w tle i opcjonalne lżejsze efekty. |
 
 Wymagany jest **BepInEx 5** w instalacji gry. Paczki zawierają gotowe DLL; kompilowanie nie jest potrzebne. Biblioteki i pliki gry nie są dołączone.
 
-## Nowości 0.6.4
+## Nowości 0.6.5
+
+Na górze zakładki **Trainer** dodano sekcję **Pomoc po zablokowanym dialogu**:
+
+- **UNSTUCK po dialogu** domyka przejściowy stan rozmowy i oddaje sterowanie postaci/kamerze. Ochrona przed starymi callbackami UI zapobiega ponownemu blokowaniu przez tę samą zakończoną animację. Nie powtarza nagród ani oznaczania pominiętych kwestii jako przeczytanych.
+- **Przygotuj ponowne wejście do bieżącej lokacji → POTWIERDŹ** zbiera aktualny stan w pamięci i przeładowuje dokładnie osobną scenę lokacji. Główna scena z plecakiem i bieżącym postępem pozostaje. Postać wraca do wejścia, a obiekty i wrogowie mogą odtworzyć się jak przy zwykłym wejściu.
+
+To nie jest wczytanie wcześniejszego zapisu. W domu użyj Unstuck; przycisk ponownego wejścia nie przełącza się na wczytywanie starego save'a. Akcje są jednorazowe i nie odtwarzają się po restarcie. F12 anuluje przejście oczekujące na rozpoczęcie. Szczegóły w [instrukcji PL](README_PL.md).
+
+Poprzednia paczka [0.6.4](downloads/MrPrepperPlus_0.6.4_PL_EN.zip) pozostaje dostępna.
+
+## Funkcje z 0.6.4
 
 **Oświetl pokój Preppersa** — nowy przełącznik w zakładce Trainer. Rozjaśnia aktualny pokój bez lamp i prądu. Obok jest suwak jasności (0,1–1,0; domyślnie 0,4).
 
@@ -57,7 +68,7 @@ Powiększanie limitów stosów pozostaje eksperymentalne. Przy pierwszej instala
 ## Instalacja
 
 1. Zamknij grę.
-2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.4` obok EXE gry.
+2. Pobierz ZIP trainera i wypakuj folder `MrPrepperPlus_0.6.5` obok EXE gry.
 3. Uruchom `INSTALUJ.cmd` w wypakowanym folderze.
 4. Uruchom grę i wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 
@@ -85,7 +96,7 @@ Gotowe paczki oparto na konkretnej bibliotece `Assembly-CSharp.dll`, sprawdzanej
 SHA-256: 6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15
 ```
 
-Przeszły kompilacja na bibliotekach Mono/Unity gry, **111 testów zachowania trainera**, **17 testów Coolera** i **74 kontrole nowych interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
+Przeszły kompilacja na bibliotekach Mono/Unity gry, **129 testów zachowania trainera**, **17 testów Coolera** i **111 kontroli nowych interfejsów**. Testy zachowania używają atrap Unity/Harmony; nie wykonano testu tej aktualizacji w działającej grze na Windows. Raporty i zakres sprawdzeń: [TESTY.md](TESTY.md), [testy trainera](tests), [testy Coolera](extras/MrPrepperCooler/tests).
 
 ## Źródła
 

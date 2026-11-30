@@ -1,8 +1,21 @@
-# MrPrepperPlus 0.6.4 — gotowa DLL + źródła PL/EN
+# MrPrepperPlus 0.6.5 — gotowa DLL + źródła PL/EN
 
 Aktualizacja przygotowana na podstawie przesłanego `Managed(1).rar`. Pakiet zawiera skompilowany plugin, źródła, instalator i wyniki sprawdzeń. Biblioteki gry nie są dołączone.
 
-## Nowości 0.6.4 — oświetlenie aktualnego pokoju
+## Nowości 0.6.5 — Unstuck i ponowne wejście do lokacji
+
+W zakładce **Trainer**, na samej górze, jest sekcja **Pomoc po zablokowanym dialogu**.
+
+1. **UNSTUCK po dialogu — odblokuj sterowanie** domyka przejściowy stan rozmowy, usuwa pozostawione blokady postaci/kamery oraz trybu fabularnego. Zatrzymuje timer rozmowy i jej stare callbacki UI, żeby nie zablokowały ponownie postaci. Nie wywołuje procedury nagród ani oznaczania pominiętych kwestii jako przeczytanych. Bieżące prace budowy/craftingu zachowują swoje odliczanie, a wybrane turbo lub pauza pozostają wybrane.
+2. Jeśli to nie pomaga, **Przygotuj ponowne wejście do bieżącej lokacji**, a potem **POTWIERDŹ ponowne wejście**. Zbierany jest aktualny stan gry w pamięci i przeładowywana jest dokładnie ta osobna scena lokacji. Główna scena z plecakiem i postępem pozostaje. Postać trafia do punktu wejścia, a obiekty/wrogowie lokacji mogą odtworzyć się tak jak przy zwykłym wejściu.
+
+To nie jest wczytywanie wcześniejszego zapisu. Ta funkcja nie korzysta z LoadGame, QuickLoad ani ReloadScene; nie wywołuje SaveFile. Używa bieżącego stanu w pamięci i natywnego przejścia do lokacji. Nie tworzy nowego slotu ani nie przywraca starszych plików. Nie odtwarza dokładnej pozycji każdego obiektu w świecie.
+
+Ponowne wejście jest dostępne na osobnej lokacji, przy dokładnie jednej doładowanej scenie. **W domu dostępny jest Unstuck**, a przejście jest odrzucane zamiast wczytania starego save'a. Opcja czeka na zakończenie operacji na przedmiotach/pracy i nie uruchamia drugiego ładowania w trakcie pierwszego. Zmiana lokacji, wznowienie rozmowy albo F12 przed rozpoczęciem przejścia anuluje oczekujące ponowne wejście.
+
+Są to akcje jednorazowe, nie są automatycznie powtarzane po uruchomieniu gry. Korzystaj po faktycznie zablokowanym dialogu; awaryjne domknięcie nie zastępuje odgrywania treści rozmowy ani nie naprawia dowolnego błędu skryptu zadania. Nową wersję trzeba sprawdzić w działającej grze na Twoim komputerze.
+
+## Funkcje z 0.6.4 — oświetlenie aktualnego pokoju
 
 W zakładce **Trainer**, obok zasilania bez generatorów, dodano **„Oświetl pokój Preppersa”**. Opcja rozjaśnia pokój, w którym aktualnie znajduje się postać, także bez lamp i prądu. Suwak **Jasność pokoju** ma zakres 0,1–1,0 (domyślnie 0,4).
 
@@ -41,7 +54,7 @@ Usunięcie działa od razu. Cofnij je przez wczytanie wcześniejszego zapisu. Ko
 ## Instalacja
 
 1. Zamknij Mr. Prepper. Pozostaw zainstalowany BepInEx 5.
-2. Wypakuj folder `MrPrepperPlus_0.6.4` do katalogu z `MrPrepper.exe`.
+2. Wypakuj folder `MrPrepperPlus_0.6.5` do katalogu z `MrPrepper.exe`.
 3. Uruchom `INSTALUJ.cmd`. Instaluje gotową DLL; kompilator nie jest potrzebny.
 4. Wczytaj zapis. **F7** otwiera menu, **F12** wyłącza opcje.
 5. Usuwanie jest w zakładce **Przedmioty**, a blokada kliknięć w **Ustawieniach**.
@@ -108,7 +121,7 @@ Po zmianie biblioteki gry te opcje zgłoszą brak zgodnej rewizji. Instalacja go
 
 W Diagnostyce **GOTOWE** oznacza znaleziony mechanizm, **UŻYTO** — wykonanie kodu opcji, a **CZĘŚCIOWO** — dostępność części składowych. Nie są to certyfikaty pełnej zgodności rozgrywki. Raport zapisuje się do `BepInEx\MrPrepperPlusDiagnostics`.
 
-Sprawdzenia: **111 testów zachowania**, **49 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
+Sprawdzenia: **129 testów zachowania**, **86 kontroli nowych rzeczywistych interfejsów** oraz zachowane wyniki 135 wcześniejszych kontraktów dla tej samej biblioteki gry i kompilacja na przesłanych bibliotekach Mono/Unity oraz dostępnych BepInEx 5/Harmony, bez błędów i ostrzeżeń. Nie uruchamiano Windowsowego Mr. Prepper, natywnego środowiska Harmony ani instalatora na komputerze użytkownika. Szczegóły w `TESTY.md`.
 
 ## Kompilacja źródeł i skróty
 

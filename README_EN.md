@@ -1,11 +1,19 @@
-# MrPrepperPlus 0.6.4 — prebuilt plugin + PL/EN sources
+# MrPrepperPlus 0.6.5 — prebuilt plugin + PL/EN sources
 
-New in 0.6.4:
+New in 0.6.5:
+
+- **UNSTUCK after dialogue** at the top of Trainer: clean transient dialogue state, player/camera/story controls and stale delayed UI callbacks. Does not invoke paragraph rewards or mark skipped dialogue as read. Existing work countdowns and selected trainer time mode are retained.
+- **Prepare reentry into the current location → CONFIRM reentry**: collect current state in memory and reload the exact additive location scene, keeping the main scene with current inventory/progress. The player returns to the entrance. Location objects/enemies may reset as with ordinary entry.
+- This is not an older-save reload: no LoadGame, QuickLoad, ReloadScene or SaveFile call is used. It does not reconstruct the exact transient state of every location object.
+- At home use Unstuck; reentry refuses to fall back to loading an old save. Reentry also refuses concurrent loading, active work/inventory operations or changed context. F12 cancels an action waiting to start. A newly resumed native dialogue cancels reentry.
+- Both are one-shot actions and are never replayed on startup. Use them for an actually stuck dialogue; they do not repair arbitrary quest scripts.
+
+Retained from 0.6.4:
 
 - **Light Prepper room** in Trainer, next to generatorless power. Brightens the current native room without lamps or electricity. Room brightness ranges from 0.1 to 1.0, default 0.4.
 - Lighting follows room membership. Leaving, disabling or pressing F12 restores the previous room/item colors. Native lighting changes become the new restoration baseline; external shader changes are respected.
 - Uses native room material lighting; no additional lamp or power-source objects are created. Toggle and brightness participate in remembered settings. Room material updates happen on room/brightness/content changes.
-- 111 behavior tests passed. Visual confirmation in the live Windows game remains outstanding.
+- 129 behavior tests passed. Visual confirmation in the live Windows game remains outstanding.
 
 Retained from 0.6.3:
 
@@ -32,7 +40,7 @@ Retained from 0.6.1:
 
 Removal is immediate; reload an earlier save to undo it.
 
-Close the game, place the `MrPrepperPlus_0.6.4` folder beside `MrPrepper.exe` and run `INSTALUJ.cmd`. It installs the included `build\MrPrepperPlus.dll`; no compiler is required. BepInEx 5 must already be installed. F7 opens the menu and F12 disables options. First installation starts with cheats off; later launches can restore the remembered selection. The new four controls appear at the top of the Trainer tab and have no hotkeys by default.
+Close the game, place the `MrPrepperPlus_0.6.5` folder beside `MrPrepper.exe` and run `INSTALUJ.cmd`. It installs the included `build\MrPrepperPlus.dll`; no compiler is required. BepInEx 5 must already be installed. F7 opens the menu and F12 disables options. First installation starts with cheats off; later launches can restore the remembered selection. The new four controls appear at the top of the Trainer tab and have no hotkeys by default.
 
 Controls retained from 0.6.0:
 
@@ -55,6 +63,6 @@ Advanced hooks and prebuilt installation require the inspected Assembly-CSharp.d
 6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15
 ```
 
-Validation: 111 behavioral tests using game/Unity/Harmony stubs; 49 additional native API checks plus retained results from 135 earlier metadata checks against the same game DLL; compilation against supplied Mono/Unity and available BepInEx 5/Harmony libraries with no errors/warnings. No Windows gameplay, real Harmony detour or Windows installer test was performed. See TESTY.md and the JSON reports.
+Validation: 129 behavioral tests using game/Unity/Harmony stubs; 86 additional native API checks plus retained results from 135 earlier metadata checks against the same game DLL; compilation against supplied Mono/Unity and available BepInEx 5/Harmony libraries with no errors/warnings. No Windows gameplay, real Harmony detour or Windows installer test was performed. See TESTY.md and the JSON reports.
 
 For local source compilation run `Build.ps1 -GamePath "..."`; add `-BuildOnly` to skip installation. `-UsePrebuilt` installs the included DLL. Previous matching plugins are backed up outside plugins. The game assemblies are not included.

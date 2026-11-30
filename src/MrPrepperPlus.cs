@@ -14,7 +14,7 @@ using Object = System.Object;
 [BepInPlugin("local.mrprepper.plus", "Mr Prepper Plus", Version)]
 public partial class MrPrepperPlus : BaseUnityPlugin
 {
-    public const string Version = "0.6.4";
+    public const string Version = "0.6.5";
     const BindingFlags F = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
     const int FeatureCount = 33;
     static MrPrepperPlus self;
@@ -58,6 +58,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         InstallAdvancedPatches();
         InstallPowerPatches();
         InstallRoomLightPatches();
+        InstallRecoverySupport();
         InstallInputPatches();
         message = L("Wczytaj zapis i odśwież listę przedmiotów. F12 wyłącza wszystkie opcje.", "Load a save and refresh items. F12 disables all options.");
         Logger.LogInfo("Mr Prepper Plus " + Version + "; F7 menu, F12 disable all. Game hooks still require in-game verification.");
@@ -399,6 +400,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
         PollPointerCapture();
         // Handle emergency disable before a completed backup can resume an item action.
         if (keys[26].Value != KeyCode.None && CtrlDown() == ctrl[26].Value && Input.GetKeyDown(keys[26].Value)) { Act(26); return; }
+        PollRecovery();
         if (HandleBackpackDeleteKey()) return;
         RestoreEnabledOptions();
         PollBackup();
@@ -428,6 +430,7 @@ public partial class MrPrepperPlus : BaseUnityPlugin
     void DisableAll()
     {
         ClearPendingStartup();
+        CancelPendingRecovery();
         capture = -1;
         pendingInventoryAction = null;
         CancelGive();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.5
+
+- Added one-shot dialogue recovery for transient UI/player/camera/story locks. Preserve reward/display history and current work; guard stale UI callbacks by generation, including reuse of the same dialogue. Restore logical clock targets as well as actual time scale.
+- Added prepared/confirmed reentry into the exact current additive scene using an in-memory snapshot and native LoadLocation. Keep the main scene; do not call full-save reload APIs or SaveFile.
+- Refuse home fallback, changed context, concurrent loading and active work/inventory operations; cancel queued reentry on F12 or resumed dialogue.
+- Added recovery status/counters to diagnostics.
+- Native-reference compilation, 129 behavior tests and 37 new API contracts passed; live NPC softlock/reentry validation remains outstanding.
+
 ## 0.6.4
 
 - Added current-room lighting with a brightness slider, independent of physical lamps and power.

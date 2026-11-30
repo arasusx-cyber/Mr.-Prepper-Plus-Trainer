@@ -131,6 +131,7 @@ public class StatusValue { public StatusInfo info; public float maxPoints = 100,
 public class PrepperStatus
 {
     public static PrepperStatus main;
+    public bool noInteruptionsMode = true; public void NoInteruptionsMode(bool value) { noInteruptionsMode = value; TimeControler.main.SetBlockInput(value); }
     public IDictionary statusesDictionary = new Hashtable(); public bool blocked, throwUnblock;
     public PrepperStatus() { foreach (string name in new string[] {"SATITATION", "STAMINA", "PREPPERNES", "CAPACITY"}) statusesDictionary[name] = new StatusValue(name); }
     public void SetBlockPointsLoss(bool value) { if (!value && throwUnblock) throw new IOException("Unblock fixture failure"); blocked = value; }
@@ -183,11 +184,12 @@ public class ItemsManager
         pending.Clear();
     }
 }
-public class MainPlayer { public List<RoomManager> hRooms = new List<RoomManager>(); public void AddRoom(RoomManager room) { hRooms.Add(room); } public void RemoveRoom(RoomManager room) { hRooms.Remove(room); } public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
+public class MainPlayer { public bool inputBlocked = true; public void BlockInput(bool value) { inputBlocked = value; } public List<RoomManager> hRooms = new List<RoomManager>(); public void AddRoom(RoomManager room) { hRooms.Add(room); } public void RemoveRoom(RoomManager room) { hRooms.Remove(room); } public static MainPlayer main; public float fWalkingSpeed = 4, fRunningSpeed = 8; public bool ForceDie; public object hBuildingRoom; }
 public class TimeControler
 {
     public struct DayTime { public int hours, minutes, days; public int ToMinutes() { return days * 1440 + hours * 60 + minutes; } }
     public static TimeControler main; public static bool inProgress; public static DayTime realTime; public static Action OnFFStop;
+    public float targetTimeScale; public bool blockInput = true, blockTimeScaleChange = true; public UnityEngine.Coroutine iChangeTimeScale, iSlowmo; public void SetBlockInput(bool value) { blockInput = value; } public void StopCoroutine(UnityEngine.Coroutine value) { }
     public int currentCountdownMinutes, maxMinutes, stops, invokes, doneCalls; public float minuteTime = 1, factor = 1; public bool armed;
     public void SetTimeScale(float n) { UnityEngine.Time.timeScale = n; }
     public void StartCountdown(int n) { currentCountdownMinutes = n; inProgress = n > 0; armed = n > 0; }
@@ -280,7 +282,7 @@ public class V1PlayerHealth
     public void SoftDead() { dead = true; }
 }
 public class FakeClock { public bool active = true; public void SetActive(bool value) { active = value; } }
-public enum BuffType { NightTime, Sleepy }
+public enum BuffType { NightTime, Sleepy, KeepCalm }
 public class BuffsManager
 {
     public static BuffsManager main; public List<BuffType> removed = new List<BuffType>();
@@ -301,6 +303,7 @@ public class SleepManager
 public class SaveingManager
 {
     public bool WasLoaded { get; set; } = true;
+    public bool failGather; public int gathers, loads, fileWrites; public object data = new object(); public void GatherSaveData() { gathers++; RecoveryTrace.steps.Add("snapshot"); if (failGather) throw new IOException("snapshot failed"); } public void Load() { loads++; } public void SaveFile() { fileWrites++; }
     public static SaveingManager main; public string path;
     public string GetSavePath() { return path; }
 }
@@ -349,3 +352,60 @@ namespace UnityEngine
     public class GameObject : Object { public object component; public object GetComponent(Type type) { return component; } }
 }
 public class Item { public bool bDontModifyShader; public UnityEngine.Renderer[] hMeshRenderers = new UnityEngine.Renderer[0]; }
+
+namespace UnityEngine { public class Coroutine : Object { } }
+namespace UnityEngine.SceneManagement
+{
+    public struct Scene { public string name; public bool isLoaded; public bool IsValid() { return !String.IsNullOrEmpty(name); } }
+    public static class SceneManager
+    {
+        public static List<Scene> scenes = new List<Scene>(); public static int sceneCount { get { return scenes.Count; } }
+        public static Scene GetSceneAt(int index) { return scenes[index]; }
+    }
+}
+public class MainCamera
+{
+    public static MainCamera main; public bool bBlockCamera = true, bBlockInput = true, bOriginalCameraBlockingState = true, bViewBlocked = true;
+    public IEnumerator cMoveCameraSmoothly; public int cancelledMovements;
+    public void SetBlockCamera(bool value, bool overrride) { bBlockCamera = bBlockInput = value; }
+    public void ResetCursorToStandard() { }
+    public void StopCoroutine(IEnumerator value) { cancelledMovements++; }
+}
+public class LocationManager
+{
+    public static LocationManager main; public int id = 1; public int GetCurrentLocationID() { return id; }
+}
+public class LoadingScreen
+{
+    public static LoadingScreen main; public bool bIsCurrentlyLoading; public IEnumerator cLoadAsyncScene;
+    public int reentries, fullLoads; public string lastScene;
+    public void LoadLocation(string scene) { RecoveryTrace.steps.Add("load"); lastScene = scene; reentries++; bIsCurrentlyLoading = true; cLoadAsyncScene = new List<int> {1}.GetEnumerator(); }
+    public void LoadGame() { fullLoads++; }
+    public void Complete() { bIsCurrentlyLoading = false; cLoadAsyncScene = null; UnityEngine.Time.timeScale = 1; }
+}
+public class DialogueActions { public bool cancelled; public void CancelInvoke(string name) { cancelled = name == "ShowIt"; } }
+namespace Characters
+{
+    public class Dialogue
+    {
+        public bool Finished { get; set; } public bool WasDisplayed; public int finishes, rewards; public DialogueActions actions = new DialogueActions();
+        public object GetComponent(Type type) { return actions; }
+        public void Show() { DialogueUI.Instance.currentDialogue = this; }
+        private void MoveCamera() { }
+        private void OnNextHide() { }
+        private void OnFinish() { finishes++; Finished = true; DialogueUI.Instance.currentDialogue = null; MainPlayer.main.BlockInput(false); }
+        public void LateCallback() { rewards++; }
+    }
+    public class DialogueUI
+    {
+        public static DialogueUI Instance { get; set; } public Dialogue currentDialogue; public bool Shown { get; private set; } public int stopped;
+        public void StopTimerCoroutine() { stopped++; }
+        public void Show(Action onShow, bool scaled) { Shown = true; }
+        public void Hide(Action onHide, bool scaled) { Shown = false; }
+        private void OnShown(Action callback) { Shown = true; if (callback != null) callback(); }
+        private void OnHid(Action callback) { if (callback != null) callback(); }
+        public void SetTarget(Dialogue dialogue, UnityEngine.Transform target, UnityEngine.Vector3 offset) { currentDialogue = dialogue; }
+    }
+}
+
+public static class RecoveryTrace { public static List<string> steps = new List<string>(); }

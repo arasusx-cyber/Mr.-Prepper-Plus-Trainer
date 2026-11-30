@@ -36,6 +36,8 @@ public partial class MrPrepperPlus
         text.AppendLine("Language: " + language.Value);
         text.AppendLine("Remember enabled options: " + rememberEnabledOptions.Value + "; waiting for load: " + PendingStartupCount());
         text.AppendLine("Nonfinite generator loads sanitized: " + nonfinitePowerLoads);
+        text.AppendLine("Dialogue recovery ready: " + recoveryReady + "; location reentry ready: " + reentryReady);
+        text.AppendLine("Recoveries: " + dialogueRecoveries + "; reentries: " + locationReentries + "; " + recoveryLastReport);
         text.AppendLine("Backups configured: " + (!String.IsNullOrEmpty(saveDirectory.Value.Trim())) + "; automatic: " + autoBackup.Value);
         text.AppendLine("Experimental stacks allowed: " + experimentalStacks.Value);
         text.AppendLine("Inspected game revision: " + knownGame + "; expected SHA256=" + SupportedGameHash);

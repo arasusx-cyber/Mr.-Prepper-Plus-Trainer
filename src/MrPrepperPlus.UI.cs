@@ -179,6 +179,7 @@ public partial class MrPrepperPlus
     void DrawTrainer(float height)
     {
         trainerScroll = GUILayout.BeginScrollView(trainerScroll, GUILayout.Height(height));
+        DrawRecovery();
         GUILayout.Label(L("Omdlenia, noc i natychmiastowe prace", "Fainting, night and instant jobs"));
         for (int i = 27; i <= 30; i++) DrawCheatRow(i);
         GUILayout.Space(8);

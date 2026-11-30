@@ -1,0 +1,318 @@
+{
+  "game_sha256": "6518fce1cdc9d9c97d8ddfce4341da20e8c94ca6b2e11f0b99c0cbbb10b6bf15",
+  "mvid": "34fcce15-e589-49bb-abf6-2094ff81c72b",
+  "executed_game_code": false,
+  "checks": [
+    {
+      "type": "MainPlayer",
+      "member": "ForceDie",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "cMoveCameraSmoothly",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "bOriginalCameraBlockingState",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "bViewBlocked",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "blockTimeScaleChange",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "iChangeTimeScale",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "iSlowmo",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "targetTimeScale",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "bIsCurrentlyLoading",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "cLoadAsyncScene",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "currentDialogue",
+      "kind": "field",
+      "passed": true
+    },
+    {
+      "type": "MainPlayer",
+      "member": "BlockInput",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "SetBlockCamera",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "ResetCursorToStandard",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "MainCamera",
+      "member": "StopCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Collections.IEnumerator"
+      ],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "StopCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "UnityEngine.Coroutine"
+      ],
+      "passed": true
+    },
+    {
+      "type": "PrepperStatus",
+      "member": "NoInteruptionsMode",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "TimeControler",
+      "member": "SetBlockInput",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "StopTimerCoroutine",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "set_Shown",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "Hide",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "Show",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action",
+        "System.Boolean"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "OnShown",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "OnHid",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.Action"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.DialogueUI",
+      "member": "SetTarget",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "Characters.Dialogue",
+        "UnityEngine.Transform",
+        "UnityEngine.Vector3"
+      ],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "OnFinish",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "MoveCamera",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "Show",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "OnNextHide",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "get_Finished",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "Characters.Dialogue",
+      "member": "GetComponent",
+      "kind": "method",
+      "result": "UnityEngine.Component",
+      "args": [
+        "System.Type"
+      ],
+      "passed": true
+    },
+    {
+      "type": "DialogueActions",
+      "member": "CancelInvoke",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "LocationManager",
+      "member": "GetCurrentLocationID",
+      "kind": "method",
+      "result": "System.Int32",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "LoadingScreen",
+      "member": "LoadLocation",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "System.String"
+      ],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "GatherSaveData",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "SaveingManager",
+      "member": "get_WasLoaded",
+      "kind": "method",
+      "result": "System.Boolean",
+      "args": [],
+      "passed": true
+    },
+    {
+      "type": "BuffsManager",
+      "member": "DeactivateBuff",
+      "kind": "method",
+      "result": "System.Void",
+      "args": [
+        "BuffType"
+      ],
+      "passed": true
+    }
+  ]
+}
